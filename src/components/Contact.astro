@@ -1,0 +1,18 @@
+---
+import { profile } from '../data/profile';
+
+const links = [
+  profile.email && { label: profile.email, href: `mailto:${profile.email}` },
+  profile.linkedin && { label: 'LinkedIn', href: profile.linkedin },
+  { label: 'GitHub', href: profile.github },
+  profile.resumeUrl && { label: 'Resume', href: profile.resumeUrl },
+].filter((l) => !!l);
+---
+
+<footer id="contact">
+  <h2>Contact</h2>
+  <p>I'm based in {profile.location}. The best way to reach me is a message on LinkedIn.</p>
+  <ul>
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+</footer>

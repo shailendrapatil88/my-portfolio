@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
+import Projects from '../components/Projects.astro';
+import Contact from '../components/Contact.astro';
+import { profile } from '../data/profile';
+---
+
+<Base>
+  <Hero />
+  <main id="main">
+    <section id="about">
+      <h2>About</h2>
+      <div class="about">{profile.about.map((p) => <p>{p}</p>)}</div>
+    </section>
+    <Skills />
+    <Experience />
+    <Projects />
+  </main>
+  <Contact />
+</Base>

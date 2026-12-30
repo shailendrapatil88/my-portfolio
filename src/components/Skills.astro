@@ -1,0 +1,28 @@
+---
+import { alsoUsed, stack } from '../data/profile';
+---
+
+<section id="skills">
+  <h2>Skills</h2>
+  <p class="lead">Two toolkits, one way of building. Design and structure are shared, and the layers between them depend on the platform.</p>
+  <div class="stack">
+    {
+      stack.map(({ layer, tools }) => (
+        <div class="layer">
+          <h3>{layer}</h3>
+          <ul>
+            {tools.map((t) => (
+              <li class={t.side}>
+                <strong>{t.name}</strong>
+                <span>{t.use}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <dl class="also">
+    {alsoUsed.map((a) => <div><dt>{a.area}</dt><dd>{a.tools}</dd></div>)}
+  </dl>
+</section>

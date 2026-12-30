@@ -1,0 +1,36 @@
+---
+import '@fontsource-variable/roboto-flex/wdth.css';
+import '../styles/global.css';
+import { schemeCss, seeds } from '../lib/schemes';
+import { profile } from '../data/profile';
+
+const title = `${profile.name}, ${profile.title.toLowerCase()}`;
+const ids = seeds.map((s) => s.id);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={profile.intro} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={profile.intro} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
+    <style is:inline set:html={schemeCss}></style>
+    <script is:inline define:vars={{ ids }}>
+      // Restore the visitor's colour before first paint.
+      try {
+        const saved = localStorage.getItem('seed');
+        if (ids.includes(saved)) document.documentElement.dataset.seed = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,27 @@
+---
+import { education, jobs } from '../data/profile';
+---
+
+<section id="experience">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    {
+      jobs.map((j) => (
+        <li>
+          <p class="period">{j.period}</p>
+          <div>
+            <h3>{j.role}, {j.company}</h3>
+            <p>{j.summary}</p>
+            <ul>{j.highlights.map((h) => <li>{h}</li>)}</ul>
+          </div>
+        </li>
+      ))
+    }
+    <li>
+      <p class="period">Education</p>
+      <div>
+        {education.map((e) => <p><strong>{e.degree}</strong><br />{e.school}, {e.year}</p>)}
+      </div>
+    </li>
+  </ol>
+</section>
