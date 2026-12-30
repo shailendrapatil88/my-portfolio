@@ -1,0 +1,274 @@
+---
+import { layers, profile, projects } from '../data/profile';
+import { asset } from '../lib/url';
+
+const list = new Intl.ListFormat('en');
+---
+
+<!--
+  One pinned stage. As the page scrolls, the 3D phone moves between chapters and each
+  chapter's text takes its turn. Without WebGL, or with reduced motion, the same chapters
+  are laid out as ordinary sections with still screens.
+-->
+<div class="showcase" data-showcase data-films={asset('film/')}>
+  <div class="pin">
+    <div class="chapter hero" data-chapter="hero">
+      <h1><span class="rise"><span>{profile.name}</span></span><span class="rise role"><span>{profile.title}</span></span></h1>
+      <div class="lede">
+        <p>{profile.intro}</p>
+        <p class="actions"><a class="button solid" href="#work">View my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
+      </div>
+      <img class="still" src={asset('film/portfolio.jpg')} width="600" height="1300" alt="" />
+    </div>
+
+    <canvas aria-hidden="true"></canvas>
+
+    <section class="chapter inside" id="skills" data-chapter="layers">
+      <div class="text">
+        <h2>Every layer of the app, from the screen to the platform</h2>
+        <ol>
+          {layers.map((l) => (
+            <li>
+              <h3>{l.name}</h3>
+              <p><b>{l.tools}.</b> {l.note}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {projects.map((p, i) => (
+      <article class:list={['chapter', 'case', i % 2 && 'flip']} id={i === 0 ? 'work' : undefined} data-chapter="case" data-film={p.film}>
+        <div class="text">
+          <h2>{p.name}</h2>
+          <p>{p.summary}</p>
+          <dl>
+            <div><dt>Result</dt><dd>{p.result}</dd></div>
+            <div><dt>Built with</dt><dd>{list.format(p.stack)}</dd></div>
+          </dl>
+          {p.link && <p class="more"><a href={p.link.href}>{p.link.label}</a></p>}
+        </div>
+        <img class="still" src={asset(`film/${p.film}.jpg`)} width="600" height="1300" alt="" loading="lazy" />
+      </article>
+    ))}
+
+    <button class="motion" type="button" data-motion hidden>Pause motion</button>
+  </div>
+</div>
+
+<script>
+  import { MathUtils } from 'three';
+  import { Films, Phone, Stage } from './scene';
+
+  const { lerp, smoothstep, clamp } = MathUtils;
+  const root = document.querySelector<HTMLElement>('[data-showcase]')!;
+  const canvas = root.querySelector('canvas')!;
+  const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const steps = [...root.querySelectorAll<HTMLElement>('.inside li')];
+  const motion = root.querySelector<HTMLButtonElement>('[data-motion]')!;
+
+  /** Where the phone stands: x and y as a share of the stage, size as a share of its height. */
+  type Shot = { x: number; y: number; size: number; rx: number; ry: number; rz: number; open: number };
+  const TURN = Math.PI * 2;
+
+  /** Drop the stage and lay the chapters out as ordinary sections. */
+  function still() {
+    document.documentElement.classList.remove('cine');
+    root.style.height = '';
+    chapters.forEach((c) => c.removeAttribute('style'));
+  }
+
+  function start() {
+    const stage = new Stage(canvas);
+    const films = new Films(root.dataset.films!);
+    const phone = new Phone(films, true);
+    const second = new Phone(films, false);
+    phone.show('portfolio');
+    second.show('server-driven');
+    stage.scene.add(phone, second);
+
+    // How many screens of scrolling each chapter lasts.
+    const length = chapters.map((c) => (c.dataset.chapter === 'layers' ? 3.2 : 1.15));
+    const begin = length.map((_, i) => length.slice(0, i).reduce((a, b) => a + b, 0));
+    const total = begin[begin.length - 1] + length[length.length - 1];
+    root.style.height = `${(total + 0.6) * 100}svh`;
+
+    let wide = true;
+    let unit = 1;
+    let room: { y: number; size: number }[] = [];
+    const resize = () => {
+      const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
+      wide = !matchMedia('(max-width: 860px) and (max-aspect-ratio: 1/1)').matches;
+      unit = h;
+      stage.resize(w, h);
+      // On narrow screens the phone gets the space the text leaves free.
+      room = chapters.map((c) => {
+        const [title, lede] = [c.querySelector('h1'), c.querySelector<HTMLElement>('.lede')];
+        let top = 66;
+        let bottom: number;
+        if (title && lede) {
+          top = title.offsetTop + title.offsetHeight;
+          bottom = lede.offsetTop;
+        } else {
+          const text = c.querySelector<HTMLElement>('.text')!;
+          bottom = text.offsetTop;
+          // Only one layer's description is open at a time: allow for the longest.
+          const notes = [...c.querySelectorAll<HTMLElement>('li p')];
+          if (notes.length) bottom += notes.reduce((a, n) => a + n.offsetHeight, 0) - Math.max(...notes.map((n) => n.scrollHeight));
+        }
+        return { y: 0.5 - (top + bottom) / 2 / h, size: Math.max(0.16, (bottom - top - 16) / h) };
+      });
+    };
+    new ResizeObserver(resize).observe(canvas.parentElement!);
+    resize();
+    document.fonts.ready.then(resize);
+
+    const shot = (i: number): Shot => {
+      const kind = chapters[i].dataset.chapter;
+      const free = room[i];
+      const spin = TURN * Math.max(0, i - 1);
+      if (kind === 'hero') return wide ? { x: 0.31, y: -0.03, size: 0.76, rx: 0.1, ry: -0.42, rz: 0.07, open: 0 } : { x: 0.1, y: free.y, size: Math.min(0.5, free.size * 0.92), rx: 0.1, ry: -0.42, rz: 0.08, open: 0 };
+      if (kind === 'layers') return wide ? { x: 0.23, y: 0.0, size: 0.5, rx: -0.98, ry: 0, rz: 0.62, open: 1 } : { x: 0, y: free.y, size: Math.min(0.34, free.size * 0.66), rx: -0.98, ry: 0, rz: 0.62, open: 1 };
+      const side = i % 2 ? 1 : -1;
+      return wide ? { x: side * -0.22, y: -0.03, size: 0.76, rx: 0.04, ry: spin + side * 0.36, rz: side * -0.03, open: 0 } : { x: 0, y: free.y, size: Math.min(0.52, free.size * 0.95), rx: 0.05, ry: spin + side * 0.3, rz: side * -0.04, open: 0 };
+    };
+
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pointer.tx = e.clientX / innerWidth - 0.5;
+      pointer.ty = e.clientY / innerHeight - 0.5;
+    });
+
+    let at = 0;
+    let first = true;
+    let visible = true;
+    let frame = 0;
+    let clock = 0;
+    let last = performance.now();
+    const born = last;
+
+    const scrolled = () => -root.getBoundingClientRect().top / unit;
+
+    function draw(now: number) {
+      frame = 0;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!films.paused) clock += dt;
+      const goal = clamp(scrolled(), 0, total);
+      at = first || films.paused ? goal : lerp(at, goal, 1 - Math.exp(-dt * 9));
+      first = false;
+
+      let i = 0;
+      while (i < chapters.length - 1 && at >= begin[i + 1]) i++;
+      // The last part of a chapter carries the phone to the next one.
+      const local = (at - begin[i]) / length[i];
+      const lead = 0.5 / length[i];
+      const t = i < chapters.length - 1 ? smoothstep(local, 1 - lead, 1) : 0;
+      const a = shot(i);
+      const b = shot(Math.min(i + 1, chapters.length - 1));
+      const mix = (k: keyof Shot) => lerp(a[k], b[k], t);
+
+      const s = (mix('size') * stage.height) / 6.5;
+      const idle = clock * 0.7;
+      const enter = films.paused ? 1 : 1 - Math.pow(1 - clamp((now - born) / 1500, 0, 1), 4);
+      pointer.x = lerp(pointer.x, films.paused ? 0 : pointer.tx, 0.06);
+      pointer.y = lerp(pointer.y, films.paused ? 0 : pointer.ty, 0.06);
+
+      phone.scale.setScalar(s);
+      phone.position.set(mix('x') * stage.width, mix('y') * stage.height + Math.sin(idle) * 0.06 - (1 - enter) * 6, 0);
+      phone.rotation.set(mix('rx') + pointer.y * 0.2, mix('ry') + pointer.x * 0.35 + Math.sin(idle * 0.8) * 0.05 + (1 - enter) * -2.4, mix('rz'));
+
+      // Layers open as the chapter arrives, and each lights up in turn.
+      const inside = chapters[i].dataset.chapter === 'layers';
+      const layer = inside ? clamp(Math.floor((local / (1 - lead)) * steps.length), 0, steps.length - 1) : t > 0.6 && b.open ? 0 : -1;
+      phone.open(mix('open'), layer, films.paused ? 1 : 0.12);
+      steps.forEach((el, k) => el.classList.toggle('on', k === Math.max(0, layer)));
+
+      // The film changes while the back of the phone is facing the viewer.
+      const film = (k: number) => chapters[k].dataset.film ?? 'portfolio';
+      second.show('server-driven');
+      phone.show(t > 0.5 && i + 1 < chapters.length ? film(i + 1) : film(i));
+
+      // The second phone belongs to the opening only.
+      const away = i === 0 ? t : 1;
+      second.visible = away < 0.98;
+      const h = shot(0);
+      second.scale.setScalar(s * 0.86);
+      second.position.set((h.x - (wide ? 0.15 : 0.3)) * stage.width - away * 5, (h.y - 0.06 * h.size) * stage.height - Math.sin(idle + 1) * 0.07 - (1 - enter) * 9 - away * 3, -2.2);
+      second.rotation.set(0.1 + pointer.y * 0.2, 0.42 + pointer.x * 0.35 - away * 1.2, 0.1);
+      films.play(second.visible ? [phone.film, second.film] : [phone.film]);
+
+      stage.streams.update(clock, stage.width);
+      stage.streams.material.opacity = 0.34 * enter * (1 - 0.72 * (i === 0 ? t : 1));
+
+      // Text leaves before the phone moves and arrives as it settles.
+      chapters.forEach((c, k) => {
+        const inn = k === 0 ? 1 : smoothstep(at, begin[k] - 0.16, begin[k] + 0.02);
+        const out = k === chapters.length - 1 ? 0 : smoothstep(at, begin[k + 1] - 0.5, begin[k + 1] - 0.3);
+        const o = inn * (1 - out);
+        c.style.opacity = o.toFixed(3);
+        c.style.translate = `0 ${((1 - inn) * 28 - out * 28).toFixed(1)}px`;
+        c.classList.toggle('off', o < 0.5);
+      });
+
+      stage.render();
+      if (visible && (!films.paused || Math.abs(goal - at) > 0.001)) queue();
+    }
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      last = performance.now();
+      if (visible) queue();
+      else films.play([]);
+    }).observe(root);
+    addEventListener('scroll', () => visible && queue(), { passive: true });
+    document.addEventListener('visibilitychange', () => films.sync());
+    canvas.addEventListener('webglcontextlost', () => {
+      cancelAnimationFrame(frame);
+      frame = -1; // stops queue() for good
+      films.play([]);
+      still();
+    });
+
+    // Links into the stage go to the scroll position of their chapter.
+    const goTo = (k: number, behavior: ScrollBehavior) =>
+      scrollTo({ top: root.getBoundingClientRect().top + scrollY + (begin[k] + 0.12) * unit, behavior });
+    const chapterOf = (hash: string) => chapters.findIndex((c) => hash && `#${c.id}` === hash);
+    addEventListener('click', (e) => {
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      const k = link ? chapterOf(link.hash) : -1;
+      if (k < 0) return;
+      e.preventDefault();
+      history.replaceState(null, '', link!.hash);
+      goTo(k, 'smooth');
+    });
+    if (chapterOf(location.hash) >= 0) goTo(chapterOf(location.hash), 'auto');
+    root.addEventListener('focusin', (e) => {
+      const k = chapters.findIndex((c) => c.contains(e.target as Node));
+      if (k >= 0 && chapters[k].classList.contains('off')) goTo(k, 'auto');
+    });
+
+    motion.hidden = false;
+    motion.addEventListener('click', () => {
+      films.paused = !films.paused;
+      motion.textContent = films.paused ? 'Play motion' : 'Pause motion';
+      last = performance.now();
+      films.sync();
+      queue();
+    });
+    queue();
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try {
+      start();
+    } catch (error) {
+      still();
+      console.warn('3D stage unavailable, showing still screens instead.', error);
+    }
+  }
+</script>

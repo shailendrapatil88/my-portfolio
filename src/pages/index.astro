@@ -1,24 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Layers from '../components/Layers.astro';
-import Projects from '../components/Projects.astro';
-import Experience from '../components/Experience.astro';
 import Contact from '../components/Contact.astro';
+import Experience from '../components/Experience.astro';
+import Facts from '../components/Facts.astro';
+import Nav from '../components/Nav.astro';
+import Showcase from '../components/Showcase.astro';
 import { profile } from '../data/profile';
 import { asset } from '../lib/url';
 ---
 
 <Base>
-  <Hero />
+  <Nav />
   <main id="main">
-    <section id="about" class:list={['about', profile.photo && 'with-photo']}>
-      <h2 class="visually-hidden">About</h2>
+    <Showcase />
+    <Facts />
+    <section id="about" class="wrap about">
       {profile.photo && <img src={asset(profile.photo)} alt={`${profile.name}, smiling, in front of a green hillside`} width="1040" height="1301" loading="lazy" />}
-      <div>{profile.about.map((p) => <p>{p}</p>)}</div>
+      <div>
+        <h2>I lead the team, and I still write the code</h2>
+        {profile.about.map((p) => <p>{p}</p>)}
+      </div>
     </section>
-    <Layers />
-    <Projects />
     <Experience />
   </main>
   <Contact />

@@ -1,21 +1,18 @@
 ---
 import { profile } from '../data/profile';
-import FlexWord from './FlexWord.astro';
 
 const links = [
   profile.email && { label: profile.email, href: `mailto:${profile.email}` },
   { label: 'Message me on LinkedIn', href: profile.linkedin },
-  { label: 'See my code on GitHub', href: profile.github },
-  profile.resumeUrl && { label: 'Read my resume', href: profile.resumeUrl },
+  { label: 'GitHub', href: profile.github },
+  profile.resumeUrl && { label: 'Resume', href: profile.resumeUrl },
 ].filter((l) => !!l);
 ---
 
 <footer id="contact">
-  <h2 aria-label="Say hello"><FlexWord word="Hello" colours={['pink', 'lemon', 'mint', 'coral', 'sky']} /></h2>
-  <div>
-    <p>I’m based in {profile.location}. Tell me what you’re building.</p>
-    <ul>
-      {links.map((l, i) => <li><a class:list={[i === 0 && 'button']} href={l.href}>{l.label}</a></li>)}
-    </ul>
+  <div class="wrap">
+    <h2>Building a mobile app? Let’s talk.</h2>
+    <p class="actions">{links.map((l, i) => <a class:list={['button', i === 0 && 'solid']} href={l.href}>{l.label}</a>)}</p>
+    <p class="fine">{profile.name}, {profile.location}. The phone screens on this page are illustrations, not the real apps.</p>
   </div>
 </footer>

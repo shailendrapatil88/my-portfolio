@@ -8,7 +8,7 @@ import path from 'node:path';
 const out = path.resolve('../public/film');
 const only = process.argv.slice(2);
 const browserExecutable = process.env.REMOTION_BROWSER;
-const posterAt = { widgets: 0, modules: 150, 'server-driven': 0, consent: 70, lab: 110 };
+const posterAt = { portfolio: 150, modules: 160, 'server-driven': 0, consent: 74, lab: 120 };
 
 await mkdir(out, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.tsx') });
@@ -16,7 +16,7 @@ const films = await getCompositions(serveUrl, { browserExecutable });
 for (const composition of films) {
   if (only.length && !only.includes(composition.id)) continue;
   const shared = { composition, serveUrl, browserExecutable };
-  await renderMedia({ ...shared, codec: 'h264', crf: 26, muted: true, outputLocation: `${out}/${composition.id}.mp4` });
+  await renderMedia({ ...shared, codec: 'h264', crf: 23, muted: true, outputLocation: `${out}/${composition.id}.mp4` });
   await renderStill({ ...shared, frame: posterAt[composition.id], imageFormat: 'jpeg', jpegQuality: 82, output: `${out}/${composition.id}.jpg` });
   console.log('rendered', composition.id);
 }

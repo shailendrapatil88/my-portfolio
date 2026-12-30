@@ -1,48 +1,51 @@
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { base, c, move } from './theme';
+import type { CSSProperties } from 'react';
+import { useCurrentFrame } from 'remotion';
+import { card, light as t, move, Screen } from './theme';
 
-const rows = ['Account details', 'Balances', 'Transactions'];
+const rows = [['Account details', 'Name and account number'], ['Balances', 'Current and available'], ['Transactions', 'Last 12 months']];
 
-/** Approve access, see it on the dashboard, revoke it. */
+/** Approve access, see it on the dashboard, then revoke it. */
 export const Consent = () => {
   const frame = useCurrentFrame();
-  const page = move(frame, [88, 108, 186, 206], [0, -600, -600, 0]);
-  const revoked = move(frame, [150, 162], [0, 1]);
-  const press = (at: number) => move(frame, [at - 6, at, at + 6], [1, 0.94, 1]);
-  const button: React.CSSProperties = { height: 120, borderRadius: 60, display: 'grid', placeItems: 'center', fontSize: 40, fontWeight: 750 };
+  const page = move(frame, [96, 116, 216, 236], [0, -600, -600, 0]);
+  const revoked = frame > 176;
+  const press = (at: number) => String(move(frame, [at - 7, at, at + 7], [1, 0.96, 1]));
+  const button: CSSProperties = { position: 'absolute', left: 40, right: 40, bottom: 70, height: 104, borderRadius: 24, display: 'grid', placeItems: 'center', fontSize: 32, fontWeight: 600 };
+  const h: CSSProperties = { fontSize: 50, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.12 };
   return (
-    <AbsoluteFill style={{ ...base, background: c.mint }}>
-      <div style={{ position: 'absolute', inset: 0, width: 1200, translate: `${page}px 0px` }}>
-        <div style={{ position: 'absolute', left: 0, width: 600, height: 1300, padding: '110px 40px' }}>
-          <div style={{ fontSize: 68, fontWeight: 850, lineHeight: 1.02 }}>Share with a budgeting app?</div>
-          <div style={{ marginTop: 60 }}>
-            {rows.map((r, i) => {
-              const on = frame > 195 ? 0 : move(frame, [18 + i * 14, 28 + i * 14], [0, 1]);
+    <Screen t={t}>
+      <div style={{ position: 'absolute', top: 0, left: 0, width: 1200, height: 1300, translate: `${page}px 0px` }}>
+        <div style={{ position: 'absolute', left: 0, width: 600, height: 1300, padding: '120px 40px' }}>
+          <div style={h}>Share your account with a budgeting app</div>
+          <div style={{ color: t.soft, marginTop: 18 }}>You can stop sharing at any time.</div>
+          <div style={{ ...card(t), marginTop: 44, padding: '6px 28px' }}>
+            {rows.map(([a, b], i) => {
+              const on = frame > 238 ? 0 : move(frame, [20 + i * 16, 30 + i * 16], [0, 1]);
               return (
-                <div key={r} style={{ height: 130, borderTop: `4px solid ${c.ink}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 38 }}>
-                  {r}
-                  <div style={{ width: 112, height: 64, borderRadius: 32, border: `5px solid ${c.ink}`, background: on > 0.5 ? c.ink : 'transparent', position: 'relative' }}>
-                    <div style={{ position: 'absolute', top: 9, left: 9 + on * 48, width: 36, height: 36, borderRadius: 18, background: on > 0.5 ? c.lemon : c.ink }} />
+                <div key={a} style={{ height: 136, borderTop: i ? `2px solid ${t.line}` : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div><div style={{ fontSize: 31, fontWeight: 600 }}>{a}</div><div style={{ color: t.soft, fontSize: 25 }}>{b}</div></div>
+                  <div style={{ width: 88, height: 52, borderRadius: 26, background: on > 0.5 ? t.accent : '#aeb9c9', position: 'relative' }}>
+                    <div style={{ position: 'absolute', top: 6, left: 6 + on * 36, width: 40, height: 40, borderRadius: 20, background: '#fff' }} />
                   </div>
                 </div>
               );
             })}
           </div>
-          <div style={{ ...button, position: 'absolute', left: 40, right: 40, bottom: 90, background: c.ink, color: c.paper, scale: String(press(80)) }}>Approve</div>
+          <div style={{ ...button, background: t.accent, color: '#fff', scale: press(88) }}>Approve access</div>
         </div>
-        <div style={{ position: 'absolute', left: 600, width: 600, height: 1300, padding: '110px 40px', background: c.sky }}>
-          <div style={{ fontSize: 68, fontWeight: 850, lineHeight: 1.02 }}>Who can see your accounts</div>
-          <div style={{ marginTop: 60, borderRadius: 48, background: revoked > 0.5 ? c.coral : c.paper, padding: 40, height: 380, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div style={{ fontSize: 46, fontWeight: 800 }}>Budgeting app</div>
-            <svg viewBox="0 0 100 100" width={130} fill="none" stroke={c.ink} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round">
-              <path d={revoked > 0.5 ? 'M24 24 76 76M76 24 24 76' : 'M20 52 42 74 82 28'} pathLength={1} strokeDasharray={1} strokeDashoffset={revoked > 0.5 ? 0 : move(frame, [104, 122], [1, 0])} />
-            </svg>
-            <div style={{ fontSize: 36 }}>{revoked > 0.5 ? 'Access revoked' : 'Active for 90 days'}</div>
+        <div style={{ position: 'absolute', left: 600, width: 600, height: 1300, padding: '120px 40px' }}>
+          <div style={h}>Who can see your accounts</div>
+          <div style={{ ...card(t), marginTop: 44 }}>
+            <div style={{ display: 'flex', gap: 22, alignItems: 'center' }}>
+              <svg width="76" height="76" viewBox="0 0 76 76"><rect width="76" height="76" rx="20" fill={revoked ? t.down : t.up} /><path d={revoked ? 'M26 26 50 50M50 26 26 50' : 'M22 39 34 51 55 27'} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={revoked ? move(frame, [176, 188], [1, 0]) : move(frame, [112, 130], [1, 0])} /></svg>
+              <div><div style={{ fontSize: 33, fontWeight: 600 }}>Budgeting app</div><div style={{ color: revoked ? t.down : t.up, fontWeight: 600 }}>{revoked ? 'Access revoked' : 'Active for 90 days'}</div></div>
+            </div>
+            {rows.map(([a]) => <div key={a} style={{ borderTop: `2px solid ${t.line}`, marginTop: 20, paddingTop: 20, color: t.soft, textDecoration: revoked ? 'line-through' : 'none' }}>{a}</div>)}
           </div>
-          <div style={{ marginTop: 24, borderRadius: 48, border: `4px solid ${c.ink}`, padding: 40, fontSize: 36 }}>Accounting app<br />Expired</div>
-          <div style={{ ...button, position: 'absolute', left: 40, right: 40, bottom: 90, border: `5px solid ${c.ink}`, scale: String(press(148)), opacity: 1 - revoked * 0.6 }}>Revoke access</div>
+          <div style={{ ...card(t), marginTop: 20, display: 'flex', justifyContent: 'space-between' }}><b style={{ fontWeight: 600 }}>Accounting app</b><span style={{ color: t.soft }}>Expired</span></div>
+          <div style={{ ...button, border: `3px solid ${t.down}`, color: t.down, scale: press(172), opacity: revoked ? 0.4 : 1 }}>Revoke access</div>
         </div>
       </div>
-    </AbsoluteFill>
+    </Screen>
   );
 };

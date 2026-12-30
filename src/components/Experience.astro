@@ -1,26 +1,15 @@
 ---
 import { alsoUsed, education, jobs } from '../data/profile';
-
-const colours = ['sky', 'pink', 'lemon', 'mint'];
 ---
 
-<section id="experience">
-  <div class="experience-head">
-    <h2>Nearly 14 years of phones</h2>
-    <p>Each job sits with the kind of phone I was building for.<span class="to-scale"> The wider the column, the longer I was there.</span></p>
-  </div>
+<section id="experience" class="wrap experience">
+  <h2>Experience</h2>
   <ol class="jobs">
     {
-      jobs.map((j, i) => (
-        <li style={`--years:${j.years};background:var(--${colours[i % 4]})`}>
-          <svg viewBox="0 0 100 190" aria-hidden="true">
-            {j.phone === 'full' && <Fragment><rect x="8" y="4" width="84" height="182" rx="15" /><rect class="glass" x="12" y="8" width="76" height="174" rx="11" /><circle cx="50" cy="17" r="3.4" /></Fragment>}
-            {j.phone === 'notch' && <Fragment><rect x="8" y="12" width="84" height="174" rx="14" /><path class="glass" d="M22 17h8c3 0 3 8 8 8h24c5 0 5-8 8-8h8a9 9 0 0 1 9 9v141a9 9 0 0 1-9 9H22a9 9 0 0 1-9-9V26a9 9 0 0 1 9-9Z" /></Fragment>}
-            {j.phone === 'slim' && <Fragment><rect x="8" y="28" width="84" height="158" rx="12" /><rect class="glass" x="13" y="48" width="74" height="114" /><rect class="line" x="38" y="168" width="24" height="10" rx="5" /><path class="line" d="M42 38h16" /></Fragment>}
-            {j.phone === 'buttons' && <Fragment><rect x="8" y="50" width="84" height="136" rx="10" /><rect class="glass" x="16" y="70" width="68" height="88" /><path class="line" d="m30 167-6 5 6 5M66 168h10v8H66z" /><circle class="line" cx="50" cy="172" r="5" /><path class="line" d="M40 60h20" /></Fragment>}
-          </svg>
+      jobs.map((j) => (
+        <li>
+          <p class="period">{j.period}</p>
           <div>
-            <p class="period">{j.period}</p>
             <h3>{j.role}</h3>
             <p class="company">{j.company}</p>
             <p>{j.summary}</p>
@@ -30,7 +19,10 @@ const colours = ['sky', 'pink', 'lemon', 'mint'];
       ))
     }
   </ol>
-  <dl class="also">
+</section>
+<section class="wrap also">
+  <h2>Around the app</h2>
+  <dl>
     {alsoUsed.map((a) => <div><dt>{a.area}</dt><dd>{a.tools}</dd></div>)}
     <div><dt>Education</dt>{education.map((e) => <dd>{e.degree}, {e.school}, {e.year}</dd>)}</div>
   </dl>

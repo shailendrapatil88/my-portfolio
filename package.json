@@ -9,12 +9,13 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/anybody": "^6.0.2",
-    "@fontsource-variable/roboto-flex": "^6.0.2",
-    "astro": "^7.5.5"
+    "@fontsource-variable/geist": "^6.0.2",
+    "astro": "^7.5.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
     "typescript": "^6.0.3"
   }
 }

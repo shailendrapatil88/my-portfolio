@@ -1,9 +1,5 @@
 /** All the site's content lives in this file. */
 export interface Job {
-  /** Length in years. Sets how wide the job is drawn. */
-  years: number;
-  /** The kind of phone people carried at the time. */
-  phone: 'buttons' | 'slim' | 'notch' | 'full';
   company: string;
   role: string;
   period: string;
@@ -16,7 +12,7 @@ export interface Project {
   film: string;
   name: string;
   summary: string;
-  contribution: string;
+  result: string;
   stack: string[];
   link?: { label: string; href: string };
 }
@@ -26,7 +22,7 @@ export const profile = {
   title: 'Mobile technical lead',
   intro: 'I lead mobile teams and build Android and Flutter apps, with nearly 14 years across fintech, banking, healthcare and enterprise.',
   about: [
-    'I lead 10 Android, iOS and Flutter engineers at Moneycontrol, an app with more than 10 million downloads, and I still write code. Before that I built the open banking consent journeys for HSBC UK, First Direct and Marks & Spencer Bank.',
+    'I lead 10 Android, iOS and Flutter engineers at Moneycontrol, an app with more than 10 million downloads. Before that I built the open banking consent journeys for HSBC UK, First Direct and Marks & Spencer Bank.',
     'Much of my work sits where Flutter meets native: shipping shared features into existing Android and iOS apps, and setting the architecture, tests and pipelines that let a team keep doing it.',
   ],
   location: 'Pune, India',
@@ -59,8 +55,6 @@ export const alsoUsed: { area: string; tools: string }[] = [
 export const jobs: Job[] = [
   {
     company: 'Network18 (Moneycontrol)',
-    years: 4.4,
-    phone: 'full',
     role: 'Technical Lead',
     period: '2022 to present',
     summary: 'I own technical direction and delivery quality for 10 engineers across the Markets, Editorial and Fintech squads.',
@@ -74,8 +68,6 @@ export const jobs: Job[] = [
   },
   {
     company: 'Globant',
-    years: 2.7,
-    phone: 'notch',
     role: 'Senior Software Engineer',
     period: '2019 to 2022',
     summary: 'I built open banking features for three regulated UK banks, in a team spread across time zones.',
@@ -86,8 +78,6 @@ export const jobs: Job[] = [
   },
   {
     company: 'Fujitsu Consulting India',
-    years: 3.5,
-    phone: 'slim',
     role: 'Application Developer',
     period: '2016 to 2019',
     summary: 'I delivered four mobile apps for three clients in diagnostics, agriculture and transit, in a team of six.',
@@ -99,8 +89,6 @@ export const jobs: Job[] = [
   },
   {
     company: 'Benchmark IT Solutions',
-    years: 3.2,
-    phone: 'buttons',
     role: 'Software Engineer',
     period: '2013 to 2016',
     summary: 'I developed four Android apps for enterprise clients in a team of three: GSI Designer, GSI Scout, BMonitored and FastRe.',
@@ -117,30 +105,37 @@ export const projects: Project[] = [
   {
     name: 'Flutter inside Moneycontrol',
     film: 'modules',
-    summary: 'Six features, from mutual funds and watchlists to health insurance and the homepage, built once in Flutter and shipped inside the native Android and iOS apps.',
-    contribution: 'I drove the move to Flutter and the integration into both host apps. Dropping duplicate native builds cut feature effort by about 40%, with no critical defects after launch.',
-    stack: ['Flutter', 'Platform Channels', 'Pigeon', 'Android dynamic feature delivery'],
+    summary: 'I drove the move to Flutter: six features, from mutual funds to the homepage, built once and shipped inside the native Android and iOS apps.',
+    result: 'About 40% less effort per feature, with no critical defects after launch',
+    stack: ['Flutter', 'Platform Channels', 'Pigeon', 'dynamic feature delivery'],
     link: { label: 'Moneycontrol on Google Play', href: 'https://play.google.com/store/apps/details?id=com.divum.MoneyControl' },
   },
   {
     name: 'Server-driven home screen',
     film: 'server-driven',
-    summary: 'A Moneycontrol home screen whose layout comes from the server, so content teams can change it without an app release.',
-    contribution: 'I built it on the Strapi CMS and improved rendering speed by more than 70%.',
-    stack: ['server-driven UI', 'Strapi'],
+    summary: 'I built a Moneycontrol home screen whose layout comes from the server, so content teams can change it without an app release.',
+    result: 'Rendering more than 70% faster',
+    stack: ['Server-driven UI', 'Strapi CMS'],
   },
   {
     name: 'Open banking consent',
     film: 'consent',
-    summary: 'The journey and dashboard where customers of HSBC UK, First Direct and Marks & Spencer Bank approve, view, renew and revoke third-party access to their accounts. The three apps have more than 7 million downloads.',
-    contribution: 'I built full lifecycle management for all four consent types: account information, confirmation of funds, domestic and international payments, and variable recurring payments.',
-    stack: ['Android', 'clean architecture', 'MVVM', 'JUnit', 'WireMock'],
+    summary: 'I built the journey and dashboard where customers of HSBC UK, First Direct and Marks & Spencer Bank approve, view, renew and revoke access to their accounts.',
+    result: 'All four consent types, live in three banks’ apps with more than 7 million downloads',
+    stack: ['Android', 'clean architecture', 'MVVM', 'WireMock'],
   },
   {
     name: 'RIS Mobile for Roche',
     film: 'lab',
-    summary: 'An inventory app for regulated diagnostic labs that keeps working without a connection.',
-    contribution: 'I built it offline-first, locked to a single app in Android kiosk mode.',
+    summary: 'I built an inventory app for regulated diagnostic labs that keeps working without a connection and syncs when it returns.',
+    result: 'Offline first, and locked to a single app in kiosk mode',
     stack: ['Android', 'Lock Task mode'],
   },
+];
+
+export const facts = [
+  { value: 14, prefix: '~', suffix: '', label: 'years building mobile apps, since 2013' },
+  { value: 10, prefix: '', suffix: '', label: 'engineers led across Android, iOS and Flutter' },
+  { value: 10, prefix: '', suffix: 'M+', label: 'downloads of Moneycontrol, the app my team builds' },
+  { value: 3, prefix: '', suffix: '', label: 'UK banks running consent journeys I built' },
 ];

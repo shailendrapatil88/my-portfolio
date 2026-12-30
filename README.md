@@ -2,7 +2,7 @@
 
 Shailendra Patil's portfolio site: Flutter, Riverpod, Jetpack Compose, Compose Multiplatform, coroutines, clean architecture and Material Design.
 
-Built with [Astro](https://astro.build) as a static site.
+Built with [Astro](https://astro.build) as a static site, with a scroll-driven 3D phone in [three.js](https://threejs.org) (`src/components/Showcase.astro` and `scene.ts`). Visitors who ask for reduced motion, or whose browser has no WebGL, get the same content with still screens.
 
 ## Run it
 
