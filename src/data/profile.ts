@@ -36,7 +36,7 @@ export const profile = {
   email: '',
   resumeUrl: '',
   /** Put a portrait in public/ and name it here, such as 'portrait.jpg', to add it to the About section. */
-  photo: '',
+  photo: 'portrait.jpg',
 };
 
 /** The phone comes apart into these layers, front to back. */
