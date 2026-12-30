@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Apps from '../components/Apps.astro';
 import Contact from '../components/Contact.astro';
 import Experience from '../components/Experience.astro';
 import Facts from '../components/Facts.astro';
 import Nav from '../components/Nav.astro';
+import Skills from '../components/Skills.astro';
 import Showcase from '../components/Showcase.astro';
 import { profile } from '../data/profile';
 import { asset } from '../lib/url';
@@ -21,6 +23,8 @@ import { asset } from '../lib/url';
         {profile.about.map((p) => <p>{p}</p>)}
       </div>
     </section>
+    <Apps />
+    <Skills />
     <Experience />
   </main>
   <Contact />

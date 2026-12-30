@@ -1,0 +1,10 @@
+---
+import { skills } from '../data/profile';
+---
+
+<section id="skills" class="wrap skills">
+  <h2>What I work with</h2>
+  <dl>
+    {skills.map((s) => <div><dt>{s.area}</dt><dd><ul>{s.tools.map((t) => <li>{t}</li>)}</ul></dd></div>)}
+  </dl>
+</section>

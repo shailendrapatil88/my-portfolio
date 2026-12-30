@@ -1,5 +1,5 @@
 ---
-import { alsoUsed, education, jobs } from '../data/profile';
+import { education, jobs } from '../data/profile';
 ---
 
 <section id="experience" class="wrap experience">
@@ -20,10 +20,7 @@ import { alsoUsed, education, jobs } from '../data/profile';
     }
   </ol>
 </section>
-<section class="wrap also">
-  <h2>Around the app</h2>
-  <dl>
-    {alsoUsed.map((a) => <div><dt>{a.area}</dt><dd>{a.tools}</dd></div>)}
-    <div><dt>Education</dt>{education.map((e) => <dd>{e.degree}, {e.school}, {e.year}</dd>)}</div>
-  </dl>
+<section class="wrap education">
+  <h2>Education</h2>
+  <ul>{education.map((e) => <li><h3>{e.degree}</h3><p>{e.school}, {e.year}</p></li>)}</ul>
 </section>

@@ -1,0 +1,49 @@
+---
+import { apps } from '../data/profile';
+import { asset } from '../lib/url';
+
+const list = new Intl.ListFormat('en');
+---
+
+{
+  apps.length > 0 && (
+    <section id="apps" class="wrap apps">
+      <h2>Apps I’m building on my own</h2>
+      <ul>
+        {apps.map((a) => (
+          <li>
+            <video src={asset(`film/small/${a.film}.mp4`)} poster={asset(`film/${a.film}.jpg`)} width="600" height="1300" muted loop playsinline preload="none" aria-hidden="true" />
+            <div>
+              <h3>{a.name}</h3>
+              <p>{a.summary}</p>
+              <p>Built with {list.format(a.stack)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button type="button" hidden>Pause motion</button>
+    </section>
+  )
+}
+
+<script>
+  const section = document.querySelector('.apps');
+  const button = section?.querySelector('button');
+  if (section && button && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let paused = false;
+    const inView = new Set<HTMLVideoElement>();
+    const videos = [...section.querySelectorAll('video')];
+    const sync = () => videos.forEach((v) => (inView.has(v) && !paused ? v.play().catch(() => {}) : v.pause()));
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) inView[e.isIntersecting ? 'add' : 'delete'](e.target as HTMLVideoElement);
+      sync();
+    }, { threshold: 0.3 });
+    videos.forEach((v) => seen.observe(v));
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      paused = !paused;
+      button.textContent = paused ? 'Play motion' : 'Pause motion';
+      sync();
+    });
+  }
+</script>

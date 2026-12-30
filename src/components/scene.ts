@@ -1,7 +1,7 @@
 import {
   AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, Line,
-  LineBasicMaterial, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, Shape, ShapeGeometry,
-  SRGBColorSpace, TextureLoader, VideoTexture, WebGLRenderer, type Texture,
+  LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, Shape, ShapeGeometry,
+  LinearFilter, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
@@ -40,30 +40,55 @@ function slab(w: number, h: number, r: number, depth: number, bevel: number) {
   return g;
 }
 
-type Film = { video: HTMLVideoElement; texture: Texture; poster: Texture };
+type Film = { video: HTMLVideoElement; texture: Texture; poster: Texture; shown: number };
 
 export class Films {
   private all = new Map<string, Film>();
   private wanted = new Set<string>();
   paused = false;
-  constructor(private base: string) {}
+  constructor(private base: string, private light: boolean) {}
   /** The film's picture: its poster until the video has loaded. */
   get(name: string) {
     let f = this.all.get(name);
     if (!f) {
       const video = document.createElement('video');
-      Object.assign(video, { src: `${this.base}${name}.mp4`, muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
-      const texture = new VideoTexture(video);
+      Object.assign(video, { src: `${this.base}${this.light ? 'small/' : ''}${name}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none', crossOrigin: 'anonymous' });
+      // three.js reads the size of the texture from these, and they start at 0.
+      video.addEventListener('loadedmetadata', () => Object.assign(video, { width: video.videoWidth, height: video.videoHeight }));
+      const texture = new Texture(video as unknown as HTMLImageElement);
       texture.colorSpace = SRGBColorSpace;
+      texture.minFilter = LinearFilter;
+      texture.generateMipmaps = false;
       const poster = new TextureLoader().load(`${this.base}${name}.jpg`);
       poster.colorSpace = SRGBColorSpace;
-      f = { video, texture, poster };
+      f = { video, texture, poster, shown: -1 };
       this.all.set(name, f);
     }
-    return f.video.readyState >= 2 ? f.texture : f.poster;
+    return f.shown >= 0 ? f.texture : f.poster;
+  }
+  /** Copy the current video frames to the GPU. This is the costly step, so the caller decides when. */
+  refresh() {
+    for (const name of this.wanted) {
+      const f = this.all.get(name);
+      if (!f || f.video.readyState < 2 || !f.video.width || f.video.currentTime === f.shown) continue;
+      f.shown = f.video.currentTime;
+      f.texture.needsUpdate = true;
+    }
+  }
+  /** Load posters ahead of time, one by one, so no chapter change has to wait for one. */
+  async warm(names: string[], renderer: WebGLRenderer) {
+    for (const name of names) {
+      this.get(name);
+      const { poster } = this.all.get(name)!;
+      await new Promise((r) => setTimeout(r, 250));
+      const image = poster.image as HTMLImageElement | undefined;
+      if (image) await image.decode().catch(() => {});
+      if (poster.image) renderer.initTexture(poster);
+    }
   }
   /** Only films that can be seen keep playing. */
   play(names: string[]) {
+    if (names.length === this.wanted.size && names.every((n) => this.wanted.has(n))) return;
     this.wanted = new Set(names);
     this.sync();
   }
@@ -195,6 +220,16 @@ export class Phone extends Group {
     this.screenMaterial.needsUpdate = true;
   }
 
+  /** Upload the drawings and compile the shaders before the first scroll needs them. */
+  prepare(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
+    this.plates.forEach((p) => {
+      p.group.visible = true;
+      if (p.ink.emissiveMap) renderer.initTexture(p.ink.emissiveMap);
+    });
+    renderer.compile(scene, camera);
+    this.open(0, -1, 1);
+  }
+
   /** Pull the phone apart. `active` is the layer to light up, counted from the screen back. */
   open(amount: number, active: number, ease: number) {
     const gap = amount * 1.45;
@@ -213,33 +248,37 @@ export class Phone extends Group {
   }
 }
 
-/** Thin lines drifting behind the phone, like live market data. */
-class Streams extends Group {
-  private rows: { line: Line; k: number }[] = [];
-  readonly material = new LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.3 });
-  constructor() {
-    super();
-    for (let k = 0; k < 26; k++) {
-      const g = new BufferGeometry();
-      g.setAttribute('position', new BufferAttribute(new Float32Array(121 * 3), 3));
-      const line = new Line(g, this.material);
-      line.frustumCulled = false;
-      this.rows.push({ line, k });
-      this.add(line);
+/** Thin lines drifting behind the phone, like live market data. The GPU moves them. */
+class Streams extends LineSegments<BufferGeometry, ShaderMaterial> {
+  constructor(rows: number) {
+    const points: number[] = [];
+    for (let k = 0; k < rows; k++) {
+      for (let i = 0; i < 90; i++) points.push(i / 90, (k * 25) / (rows - 1), 0, (i + 1) / 90, (k * 25) / (rows - 1), 0);
     }
+    super(
+      new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(points), 3)),
+      new ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { t: { value: 0 }, width: { value: 10 }, alpha: { value: 0 } },
+        vertexShader: `uniform float t, width;
+          void main() {
+            float u = position.x, k = position.y;
+            float pinch = 0.25 + abs(u - 0.62) * 1.9;
+            float y = (k - 12.5) * 0.3 * pinch + sin(u * 6.0 + t * 0.35 + k * 0.16) * 0.8 + sin(u * 13.0 - t * 0.5 + k * 0.3) * 0.22;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4((u - 0.5) * width * 1.6, y, sin(u * 4.0 + k * 0.2) * 1.4, 1.0);
+          }`,
+        fragmentShader: 'uniform float alpha; void main() { gl_FragColor = vec4(0.5, 0.69, 1.0, alpha); }',
+      }),
+    );
+    this.frustumCulled = false;
     this.position.z = -7;
   }
-  update(t: number, width: number) {
-    for (const { line, k } of this.rows) {
-      const p = line.geometry.attributes.position as BufferAttribute;
-      for (let i = 0; i <= 120; i++) {
-        const u = i / 120;
-        const pinch = 0.25 + Math.abs(u - 0.62) * 1.9;
-        const y = (k - 12.5) * 0.3 * pinch + Math.sin(u * 6 + t * 0.35 + k * 0.16) * 0.8 + Math.sin(u * 13 - t * 0.5 + k * 0.3) * 0.22;
-        p.setXYZ(i, (u - 0.5) * width * 1.6, y, Math.sin(u * 4 + k * 0.2) * 1.4);
-      }
-      p.needsUpdate = true;
-    }
+  update(t: number, width: number, alpha: number) {
+    const u = this.material.uniforms;
+    u.t.value = t;
+    u.width.value = width;
+    u.alpha.value = alpha;
   }
 }
 
@@ -247,11 +286,13 @@ export class Stage {
   renderer: WebGLRenderer;
   scene = new Scene();
   camera = new PerspectiveCamera(28, 1, 1, 60);
-  streams = new Streams();
+  streams: Streams;
   /** Size of the visible area at the phone's distance. */
   height = 10;
   width = 10;
-  constructor(canvas: HTMLCanvasElement) {
+  /** `density` is the most device pixels drawn per CSS pixel. */
+  constructor(canvas: HTMLCanvasElement, public density: number, rows: number) {
+    this.streams = new Streams(rows);
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     this.camera.position.z = this.height / 2 / Math.tan(MathUtils.degToRad(14));
     const room = new PMREMGenerator(this.renderer);
@@ -264,7 +305,7 @@ export class Stage {
     this.scene.add(new AmbientLight('#8fa5c9', 0.5), key, rim, this.streams);
   }
   resize(w: number, h: number) {
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.density));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

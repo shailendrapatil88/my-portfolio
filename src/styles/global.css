@@ -44,7 +44,8 @@ p, dd, li { text-wrap: pretty; }
 
 .site-nav { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: 76px; padding-inline: var(--side); background: linear-gradient(var(--bg) 35%, transparent); }
 .site-nav a:not(.button) { text-decoration: none; padding-block: 10px; }
-.site-nav .name { font-weight: 600; }
+.site-nav .name { display: flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; }
+.site-nav img { width: 40px; height: 40px; border-radius: 50%; }
 .site-nav div { display: flex; align-items: center; gap: 30px; }
 .site-nav div a:not(.button) { color: var(--soft); }
 .site-nav div a:not(.button):hover { color: var(--ink); }
@@ -78,7 +79,7 @@ dd { color: var(--soft); }
 .cine .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .cine canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .cine .still { display: none; }
-.cine .chapter { position: absolute; inset: 0; z-index: 2; padding-block: 92px 64px; pointer-events: none; will-change: opacity; }
+.cine .chapter { position: absolute; inset: 0; z-index: 2; padding-block: 92px 64px; pointer-events: none; }
 .cine .chapter:not(.off) :is(a, button) { pointer-events: auto; }
 .cine .hero { z-index: 0; grid-template: auto auto / minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-content: center; }
 .cine .hero > * { grid-column: 1; }
@@ -124,8 +125,25 @@ dd { color: var(--soft); }
 .jobs ul { margin-top: 12px; padding-left: 1.1em; list-style: disc; display: grid; gap: 6px; }
 .jobs ul ::marker { color: var(--edge); }
 
-.also { padding-block: clamp(32px, 5vw, 72px) clamp(80px, 10vw, 140px); }
-.also dl { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px 40px; }
+
+.apps { padding-top: clamp(72px, 9vw, 128px); }
+.apps ul { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 88px); }
+.apps li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; }
+.apps video { display: block; width: 100%; max-width: 270px; height: auto; border-radius: 36px; border: 7px solid #05070b; outline: 1px solid var(--edge); }
+.apps li p { margin-top: 12px; color: var(--soft); }
+.apps li p:last-child { color: var(--quiet); font-size: 0.9375rem; }
+.apps button { margin-top: 24px; padding: 10px 0; border: 0; background: none; color: var(--soft); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+
+.skills { padding-top: clamp(72px, 9vw, 128px); }
+.skills dl { margin-top: 40px; }
+.skills dl > div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 8px 32px; padding-block: 26px; }
+.skills dt { color: var(--accent); padding-top: 0.35em; }
+.skills dd { color: var(--ink); }
+.skills dd ul { display: flex; flex-wrap: wrap; gap: 4px 1.1em; font-size: clamp(1.25rem, 2.2vw, 1.875rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; }
+
+.education { padding-block: clamp(32px, 5vw, 72px) clamp(80px, 10vw, 140px); }
+.education ul { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 40px; }
+.education p { color: var(--soft); }
 
 footer { background: var(--panel); padding-block: clamp(72px, 11vw, 160px) 40px; }
 footer h2 { font-size: clamp(2.75rem, 8vw, 7rem); letter-spacing: -0.05em; max-width: 9em; }
@@ -156,6 +174,12 @@ footer .button { padding: 14px 26px; }
   .motion { right: auto; left: var(--side); bottom: 6px; font-size: 0.875rem; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .about { grid-template-columns: minmax(0, 1fr); }
+  .apps ul, .skills dl > div { grid-template-columns: minmax(0, 1fr); }
+  .apps li { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 20px; }
+  .apps video { border-width: 5px; border-radius: 26px; }
+  .apps h3 { font-size: 1.25rem; }
+  .apps li p { font-size: 0.9375rem; line-height: 1.45; }
+  .skills dl > div { padding-block: 16px; }
   .jobs > li { grid-template-columns: minmax(0, 1fr); padding-bottom: 48px; }
 }
 
@@ -193,6 +217,8 @@ footer .button { padding: 14px 26px; }
   @supports (animation-timeline: view()) {
     .jobs::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 25% cover 75%; }
     .about img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .skills dd li { animation: light linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    @keyframes light { from { opacity: 0.18; } }
     @keyframes draw { from { transform: scaleY(0); } }
     @keyframes settle { from { clip-path: inset(18% 14% round 28px); transform: scale(1.12); } to { clip-path: inset(0 round 28px); transform: none; } }
   }

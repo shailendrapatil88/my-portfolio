@@ -44,12 +44,16 @@ export const layers = [
   { name: 'Native platform', tools: 'Platform Channels, Pigeon, dynamic feature delivery, deep links', note: 'Where Flutter and the host app meet.' },
 ];
 
-/** Everything around the layers. */
-export const alsoUsed: { area: string; tools: string }[] = [
-  { area: 'Testing', tools: 'JUnit, Mockito, mocktail, Espresso, WireMock, widget tests' },
-  { area: 'Delivery', tools: 'Jenkins, GitLab CI, GitHub Actions, Fastlane, SonarQube, Crashlytics' },
-  { area: 'Security', tools: 'AES-256, SSL pinning, biometric authentication' },
-  { area: 'AI-assisted development', tools: 'Claude, Gemini, custom agent skills, Figma MCP, Gemma on device' },
+export const skills: { area: string; tools: string[] }[] = [
+  { area: 'Mobile', tools: ['Android', 'Kotlin', 'Java', 'Flutter', 'Dart', 'Flutter add-to-app', 'iOS host integration', 'Tablet and iPad layouts', 'Accessibility'] },
+  { area: 'Interface and state', tools: ['Jetpack Compose', 'Material Design 3', 'Riverpod', 'BLoC', 'Coroutines', 'StateFlow', 'LiveData', 'RxJava', 'Hilt and Dagger', 'Jetpack Navigation'] },
+  { area: 'Architecture', tools: ['System design', 'Clean architecture', 'MVVM', 'SOLID', 'Melos monorepos', 'Server-driven UI', 'API design', 'Offline-first sync'] },
+  { area: 'Data and networking', tools: ['REST', 'WebSocket', 'Protobuf', 'Retrofit', 'OkHttp', 'Dio', 'Room', 'SQLite', 'Drift', 'Sembast', 'Strapi CMS'] },
+  { area: 'Flutter and native', tools: ['Platform Channels', 'Pigeon', 'Dynamic feature delivery', 'WebView bridge', 'App Links', 'Universal Links', 'Freezed', 'auto_route', 'slang', 'Remote Config'] },
+  { area: 'Testing and security', tools: ['TDD', 'JUnit', 'Mockito', 'mocktail', 'Espresso', 'WireMock', 'Widget tests', 'AES-256', 'SSL pinning', 'Biometrics'] },
+  { area: 'Delivery', tools: ['Jenkins', 'GitLab CI', 'GitHub Actions', 'Fastlane', 'Gradle', 'SonarQube', 'Crashlytics', 'Flutter DevTools', 'Android Profiler', 'Play Store releases'] },
+  { area: 'AI engineering', tools: ['Claude', 'Gemini', 'Antigravity', 'Custom agent skills', 'Figma MCP', 'AI code audits', 'LM Studio', 'Gemma on device'] },
+  { area: 'Leadership', tools: ['Mentoring', 'Technical hiring', 'Performance reviews', 'Architecture workshops', 'Code reviews', 'Release sign-off', 'Agile and Scrum'] },
 ];
 
 export const jobs: Job[] = [
@@ -139,3 +143,6 @@ export const facts = [
   { value: 10, prefix: '', suffix: 'M+', label: 'downloads of Moneycontrol, the app my team builds' },
   { value: 3, prefix: '', suffix: '', label: 'UK banks running consent journeys I built' },
 ];
+
+/** Personal apps. Leave the list empty to hide the section. */
+export const apps: { name: string; film: string; summary: string; stack: string[] }[] = [];

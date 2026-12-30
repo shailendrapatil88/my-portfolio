@@ -18,12 +18,12 @@ const list = new Intl.ListFormat('en');
         <p>{profile.intro}</p>
         <p class="actions"><a class="button solid" href="#work">View my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
       </div>
-      <img class="still" src={asset('film/portfolio.jpg')} width="600" height="1300" alt="" />
+      <img class="still" src={asset('film/profile.jpg')} width="600" height="1300" alt="" />
     </div>
 
     <canvas aria-hidden="true"></canvas>
 
-    <section class="chapter inside" id="skills" data-chapter="layers">
+    <section class="chapter inside" data-chapter="layers">
       <div class="text">
         <h2>Every layer of the app, from the screen to the platform</h2>
         <ol>
@@ -79,16 +79,19 @@ const list = new Intl.ListFormat('en');
   }
 
   function start() {
-    const stage = new Stage(canvas);
-    const films = new Films(root.dataset.films!);
+    // Phones and tablets get lighter films, fewer pixels and no video work while a finger is scrolling.
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const stage = new Stage(canvas, touch ? 1.5 : 2, touch ? 16 : 26);
+    const films = new Films(root.dataset.films!, touch);
     const phone = new Phone(films, true);
     const second = new Phone(films, false);
-    phone.show('portfolio');
-    second.show('server-driven');
+    phone.show('profile');
+    second.show('portfolio');
     stage.scene.add(phone, second);
+    phone.prepare(stage.renderer, stage.scene, stage.camera);
 
     // How many screens of scrolling each chapter lasts.
-    const length = chapters.map((c) => (c.dataset.chapter === 'layers' ? 3.2 : 1.15));
+    const length = chapters.map((c) => (c.dataset.chapter === 'layers' ? (touch ? 2.4 : 3.2) : 1.15));
     const begin = length.map((_, i) => length.slice(0, i).reduce((a, b) => a + b, 0));
     const total = begin[begin.length - 1] + length[length.length - 1];
     root.style.height = `${(total + 0.6) * 100}svh`;
@@ -140,6 +143,7 @@ const list = new Intl.ListFormat('en');
       pointer.ty = e.clientY / innerHeight - 0.5;
     });
 
+    const shown: number[] = [];
     let at = 0;
     let first = true;
     let visible = true;
@@ -148,15 +152,32 @@ const list = new Intl.ListFormat('en');
     let last = performance.now();
     const born = last;
 
+    let slow = 0;
+    let filmed = 0;
+    let moved = 0;
+    /** Draw fewer pixels if the device can't keep up. */
+    const adapt = (ms: number) => {
+      slow = ms > 24 && ms < 200 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow < 20 || stage.density <= 1) return;
+      slow = 0;
+      stage.density = Math.max(1, Math.min(stage.density, devicePixelRatio) - 0.25);
+      stage.resize(canvas.clientWidth, canvas.clientHeight);
+    };
+
     const scrolled = () => -root.getBoundingClientRect().top / unit;
 
     function draw(now: number) {
       frame = 0;
+      const goal = clamp(scrolled(), 0, total);
+      if (Math.abs(goal - at) > 0.0015) moved = now;
+      const moving = now - moved < 120;
+      // At rest a phone screen needs no more than 30 frames a second.
+      if (touch && !moving && now - last < 30) return queue();
+      if (moving) adapt(now - last);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!films.paused) clock += dt;
-      const goal = clamp(scrolled(), 0, total);
-      at = first || films.paused ? goal : lerp(at, goal, 1 - Math.exp(-dt * 9));
+      at = first || films.paused ? goal : lerp(at, goal, 1 - Math.exp(-dt * (touch ? 24 : 9)));
       first = false;
 
       let i = 0;
@@ -186,8 +207,8 @@ const list = new Intl.ListFormat('en');
       steps.forEach((el, k) => el.classList.toggle('on', k === Math.max(0, layer)));
 
       // The film changes while the back of the phone is facing the viewer.
-      const film = (k: number) => chapters[k].dataset.film ?? 'portfolio';
-      second.show('server-driven');
+      const film = (k: number) => chapters[k].dataset.film ?? (k ? 'portfolio' : 'profile');
+      second.show('portfolio');
       phone.show(t > 0.5 && i + 1 < chapters.length ? film(i + 1) : film(i));
 
       // The second phone belongs to the opening only.
@@ -199,14 +220,19 @@ const list = new Intl.ListFormat('en');
       second.rotation.set(0.1 + pointer.y * 0.2, 0.42 + pointer.x * 0.35 - away * 1.2, 0.1);
       films.play(second.visible ? [phone.film, second.film] : [phone.film]);
 
-      stage.streams.update(clock, stage.width);
-      stage.streams.material.opacity = 0.34 * enter * (1 - 0.72 * (i === 0 ? t : 1));
+      if (!(touch && moving) && now - filmed > (touch ? 60 : 30)) {
+        filmed = now;
+        films.refresh();
+      }
+      stage.streams.update(clock, stage.width, 0.34 * enter * (1 - 0.72 * (i === 0 ? t : 1)));
 
       // Text leaves before the phone moves and arrives as it settles.
       chapters.forEach((c, k) => {
         const inn = k === 0 ? 1 : smoothstep(at, begin[k] - 0.16, begin[k] + 0.02);
         const out = k === chapters.length - 1 ? 0 : smoothstep(at, begin[k + 1] - 0.5, begin[k + 1] - 0.3);
         const o = inn * (1 - out);
+        if (o === shown[k]) return;
+        shown[k] = o;
         c.style.opacity = o.toFixed(3);
         c.style.translate = `0 ${((1 - inn) * 28 - out * 28).toFixed(1)}px`;
         c.classList.toggle('off', o < 0.5);
@@ -261,6 +287,7 @@ const list = new Intl.ListFormat('en');
       queue();
     });
     queue();
+    films.warm(['profile', 'portfolio', ...chapters.flatMap((c) => c.dataset.film ?? [])], stage.renderer);
   }
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
