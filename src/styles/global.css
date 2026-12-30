@@ -107,7 +107,7 @@ b { font-weight: 600; }
 .intro { grid-column: span 7; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: min(560px, 64svh); padding: clamp(22px, 3.4vw, 48px); }
 .role { align-self: start; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--raised); color: var(--soft); font-size: 0.9375rem; font-weight: 500; }
 .role::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--accent); }
-h1 { font-size: clamp(2.75rem, 6.3vw, 5.5rem); font-weight: 650; letter-spacing: -0.04em; line-height: 0.98; }
+h1 { font-size: clamp(2.75rem, 5.6vw, 4.75rem); font-weight: 650; letter-spacing: -0.04em; line-height: 0.98; }
 h1 .w { display: inline-block; overflow: clip; overflow-clip-margin: 0.04em; padding-bottom: 0.14em; margin-bottom: -0.14em; vertical-align: top; }
 h1 .w > span { display: inline-block; }
 .lede { max-width: 34em; margin-block: clamp(18px, 2vw, 28px); color: var(--soft); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; }
@@ -294,7 +294,7 @@ details[open] .plus { rotate: 45deg; background: var(--raised); }
 .motion .media .device { rotate: 5deg; translate: 0 36px; transition: rotate 1s var(--ease), translate 1s var(--ease), scale 0.3s var(--ease); }
 .motion .media.in .device { rotate: none; translate: none; }
 .motion .media[data-reveal] { opacity: 1; translate: none; }
-.motion .about .word { opacity: 0.2; transition: opacity 0.4s; }
+.motion .about .word { opacity: 0.3; transition: opacity 0.4s; }
 .motion .about .word.lit { opacity: 1; }
 .motion .track { animation: slide 46s linear infinite; }
 .motion .track + .track { animation-direction: reverse; animation-duration: 52s; }
