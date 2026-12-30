@@ -26,7 +26,7 @@ export const Money = () => {
   return (
     <Screen t={t}>
       <div style={{ fontFamily: 'Mukta', fontWeight: 500, position: 'absolute', inset: '92px 34px 0' }}>
-        <div style={{ fontFamily: '"Baloo 2"', fontSize: 46 }}>Money basics</div>
+        <div style={{ fontFamily: '"Baloo 2"', fontSize: 46 }}>moneybasics</div>
         <div style={{ position: 'relative', height: 330, borderRadius: 36, background: '#ffe8a3', color: '#4a3500', padding: '34px 36px', marginTop: 14, overflow: 'hidden' }}>
           <svg viewBox="0 0 532 330" style={{ position: 'absolute', inset: 0 }}>
             <circle cx="430" cy={96 + move(frame, [0, 120, 240], [0, 14, 0])} r="46" fill="#ffc145" />

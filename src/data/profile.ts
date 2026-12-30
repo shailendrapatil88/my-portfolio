@@ -11,9 +11,14 @@ export interface Project {
   /** File name in public/film, without the extension. */
   film: string;
   name: string;
+  /** Who it was for. */
+  client: string;
   summary: string;
-  result: string;
+  /** The headline result: a short value and the words that complete it. */
+  metric: { value: string; caption: string };
   stack: string[];
+  /** The colour of the card's light. */
+  tint: string;
   link?: { label: string; href: string };
 }
 
@@ -21,28 +26,18 @@ export const profile = {
   name: 'Shailendra Patil',
   title: 'Mobile technical lead',
   intro: 'I lead mobile teams and build Android and Flutter apps, with nearly 14 years across fintech, banking, healthcare and enterprise.',
-  about: [
-    'I lead 10 Android, iOS and Flutter engineers at Moneycontrol, an app with more than 10 million downloads. Before that I built the open banking consent journeys for HSBC UK, First Direct and Marks & Spencer Bank.',
-    'Much of my work sits where Flutter meets native: shipping shared features into existing Android and iOS apps, and setting the architecture, tests and pipelines that let a team keep doing it.',
-  ],
+  about:
+    'I lead 10 Android, iOS and Flutter engineers at Moneycontrol, an app with more than 10 million downloads. Before that I built the open banking consent journeys for HSBC UK, First Direct and Marks & Spencer Bank. Much of my work sits where Flutter meets native: shipping shared features into existing apps, and setting the architecture, tests and pipelines that let a team keep doing it.',
   location: 'Pune, India',
   github: 'https://github.com/shailendrapatil88',
   linkedin: 'https://www.linkedin.com/in/shailendra-patil-42529026',
   // Left empty on purpose: each appears in the contact section once filled in.
   email: '',
   resumeUrl: '',
-  /** Put a portrait in public/ and name it here, such as 'portrait.jpg', to add it to the About section. */
-  photo: 'portrait.jpg',
 };
 
-/** The phone comes apart into these layers, front to back. */
-export const layers = [
-  { name: 'Interface', tools: 'Flutter, Jetpack Compose, Compose Multiplatform, Material 3', note: 'Accessible, and adaptive from phone to tablet.' },
-  { name: 'State', tools: 'Riverpod, BLoC, Coroutines, StateFlow', note: 'With Hilt or Dagger for injection on native Android.' },
-  { name: 'Architecture', tools: 'Clean architecture, MVVM, modular monorepos, server-driven UI', note: 'Business rules stay apart from the framework.' },
-  { name: 'Data', tools: 'REST, WebSocket, Protobuf, Room, Drift, SQLite', note: 'Offline first, syncing when the connection returns.' },
-  { name: 'Native platform', tools: 'Platform Channels, Pigeon, dynamic feature delivery, deep links', note: 'Where Flutter and the host app meet.' },
-];
+/** Products and clients, named in the opening. */
+export const clients = ['Moneycontrol', 'HSBC UK', 'First Direct', 'M&S Bank', 'Roche', 'Syngenta'];
 
 export const skills: { area: string; tools: string[] }[] = [
   { area: 'Mobile', tools: ['Android', 'Kotlin', 'Java', 'Flutter', 'Dart', 'Flutter add-to-app', 'iOS host integration', 'Tablet and iPad layouts', 'Accessibility'] },
@@ -109,39 +104,40 @@ export const projects: Project[] = [
   {
     name: 'Flutter inside Moneycontrol',
     film: 'modules',
-    summary: 'I drove the move to Flutter: six features, from mutual funds to the homepage, built once and shipped inside the native Android and iOS apps.',
-    result: 'About 40% less effort per feature, with no critical defects after launch',
-    stack: ['Flutter', 'Platform Channels', 'Pigeon', 'dynamic feature delivery'],
+    client: 'Network18, for Moneycontrol',
+    summary: 'I drove the move to Flutter. Six features, from mutual funds to the homepage, were built once and shipped inside the native Android and iOS apps.',
+    metric: { value: '~40%', caption: 'less effort per feature, and no critical defects after launch' },
+    stack: ['Flutter', 'Platform Channels', 'Pigeon', 'Dynamic feature delivery'],
+    tint: '#4c8dff',
     link: { label: 'Moneycontrol on Google Play', href: 'https://play.google.com/store/apps/details?id=com.divum.MoneyControl' },
   },
   {
     name: 'Server-driven home screen',
     film: 'server-driven',
+    client: 'Network18, for Moneycontrol',
     summary: 'I built a Moneycontrol home screen whose layout comes from the server, so content teams can change it without an app release.',
-    result: 'Rendering more than 70% faster',
+    metric: { value: '70%+', caption: 'faster rendering of the home screen' },
     stack: ['Server-driven UI', 'Strapi CMS'],
+    tint: '#22c7a9',
   },
   {
     name: 'Open banking consent',
     film: 'consent',
-    summary: 'I built the journey and dashboard where customers of HSBC UK, First Direct and Marks & Spencer Bank approve, view, renew and revoke access to their accounts.',
-    result: 'All four consent types, live in three banks’ apps with more than 7 million downloads',
-    stack: ['Android', 'clean architecture', 'MVVM', 'WireMock'],
+    client: 'Globant, for HSBC UK, First Direct and M&S Bank',
+    summary: 'I built the journey and dashboard where bank customers approve, view, renew and revoke access to their accounts. All four consent types are live.',
+    metric: { value: '7M+', caption: 'downloads across the three UK bank apps it runs in' },
+    stack: ['Android', 'Clean architecture', 'MVVM', 'WireMock'],
+    tint: '#ff5d73',
   },
   {
     name: 'RIS Mobile for Roche',
     film: 'lab',
-    summary: 'I built an inventory app for regulated diagnostic labs that keeps working without a connection and syncs when it returns.',
-    result: 'Offline first, and locked to a single app in kiosk mode',
+    client: 'Fujitsu, for Roche',
+    summary: 'I built an inventory app for regulated diagnostic labs. It keeps working without a connection, syncs when it returns, and locks the device to a single app.',
+    metric: { value: 'Offline', caption: 'first, so stock counts never stop when the network does' },
     stack: ['Android', 'Lock Task mode'],
+    tint: '#a78bfa',
   },
-];
-
-export const facts = [
-  { value: 14, prefix: '~', suffix: '', label: 'years building mobile apps, since 2013' },
-  { value: 10, prefix: '', suffix: '', label: 'engineers led across Android, iOS and Flutter' },
-  { value: 10, prefix: '', suffix: 'M+', label: 'downloads of Moneycontrol, the app my team builds' },
-  { value: 3, prefix: '', suffix: '', label: 'UK banks running consent journeys I built' },
 ];
 
 /** Personal apps. Leave the list empty to hide the section. */
@@ -154,7 +150,7 @@ export const apps = [
     stack: ['Flutter', 'Riverpod', 'Drift', 'Lottie', 'Supabase'],
   },
   {
-    name: 'Money basics',
+    name: 'moneybasics',
     film: 'money',
     status: 'In progress',
     summary: 'A private, offline-first money tracker in English, Hindi and Marathi. It covers spending, budgets, debts and savings goals, and works without a connection.',

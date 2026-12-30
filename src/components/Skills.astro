@@ -1,10 +1,28 @@
 ---
 import { skills } from '../data/profile';
+
+const total = skills.reduce((n, s) => n + s.tools.length, 0);
+// Two moving lines made of the first tools of every area.
+const lead = skills.flatMap((s) => s.tools.slice(0, 2));
+const rows = [lead.filter((_, i) => i % 2 === 0), lead.filter((_, i) => i % 2 === 1)];
 ---
 
-<section id="skills" class="wrap skills">
-  <h2>What I work with</h2>
-  <dl>
-    {skills.map((s) => <div><dt>{s.area}</dt><dd><ul>{s.tools.map((t) => <li>{t}</li>)}</ul></dd></div>)}
-  </dl>
+<section id="skills" class="skills">
+  <div class="wrap head" data-reveal>
+    <h2>What I work with</h2>
+    <p>{total} tools and practices in {skills.length} areas, from the first architecture sketch to the store release.</p>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    {rows.map((row) => <div class="track">{[0, 1].map(() => row.map((t) => <span>{t}</span>))}</div>)}
+  </div>
+  <div class="wrap groups">
+    {
+      skills.map((s, i) => (
+        <div class="tile group" data-reveal style={`--i:${i % 3}`}>
+          <h3>{s.area} <span>{s.tools.length}</span></h3>
+          <ul class="chips">{s.tools.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      ))
+    }
+  </div>
 </section>

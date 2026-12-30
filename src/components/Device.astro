@@ -1,0 +1,16 @@
+---
+import { asset } from '../lib/url';
+
+interface Props {
+  /** File name in public/film, without the extension. */
+  film: string;
+  /** What the screen shows, for the button's name. */
+  label: string;
+}
+const { film, label } = Astro.props;
+---
+
+<button class="device" type="button" data-label={label} aria-label={`Play the ${label} animation`}>
+  <video data-film={film} data-base={asset('film/')} poster={asset(`film/${film}.jpg`)} width="600" height="1300" muted loop playsinline preload="none"></video>
+  <span class="state" aria-hidden="true"></span>
+</button>

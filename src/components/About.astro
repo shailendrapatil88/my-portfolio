@@ -1,0 +1,8 @@
+---
+import { profile } from '../data/profile';
+---
+
+<section id="about" class="wrap about">
+  <h2 class="sr">About me</h2>
+  <p>{profile.about.split(' ').map((w) => <><span class="word">{w}</span>{' '}</>)}</p>
+</section>

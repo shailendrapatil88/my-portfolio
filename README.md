@@ -1,8 +1,8 @@
 # My portfolio
 
-Shailendra Patil's portfolio site: Flutter, Riverpod, Jetpack Compose, Compose Multiplatform, coroutines, clean architecture and Material Design.
+Shailendra Patil's portfolio site: a mobile technical lead working in Android and Flutter.
 
-Built with [Astro](https://astro.build) as a static site, with a scroll-driven 3D phone in [three.js](https://threejs.org) (`src/components/Showcase.astro` and `scene.ts`). Visitors who ask for reduced motion, or whose browser has no WebGL, get the same content with still screens.
+Built with [Astro](https://astro.build) as a static site. There is no framework at run time: the page is HTML and CSS, with one small script (`src/scripts/site.ts`) for the motion. Visitors who ask for reduced motion get the same page, still.
 
 ## Run it
 
@@ -14,11 +14,15 @@ npm run build    # type check, then build to dist/
 
 ## Change the content
 
-Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page. To add a portrait, put it in `public/` and set `photo`.
+Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page. The photo is `public/me.jpg`.
+
+## Change the look
+
+Colours, type and spacing are the variables at the top of `src/styles/global.css`, once for the dark theme and once for the light one. Each part of the page is a component in `src/components/`.
 
 ## Change the phone screens
 
-The films on the phone are made with [Remotion](https://remotion.dev) in `film/`, and the rendered files are in `public/film/`.
+The screens inside the phones are short films made with [Remotion](https://remotion.dev) in `film/`, and the rendered files are in `public/film/`.
 
 ```sh
 cd film && npm install

@@ -1,0 +1,46 @@
+---
+import { clients, profile } from '../data/profile';
+import { asset } from '../lib/url';
+
+const headline = 'I’m Shailendra. I lead mobile teams and still write the code.'.split(' ');
+---
+
+<section class="hero wrap">
+  <div class="bento">
+    <div class="tile intro" data-reveal>
+      <p class="role">{profile.title}</p>
+      <div>
+        <h1>{headline.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h1>
+        <p class="lede">Nearly 14 years of Android and Flutter across fintech, banking, healthcare and enterprise. Today I lead the 10 engineers behind Moneycontrol’s mobile apps.</p>
+        <p class="actions"><a class="button solid" href="#work">See my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
+      </div>
+    </div>
+
+    <figure class="tile photo" data-reveal style="--i:1">
+      <img src={asset('me.jpg')} width="1000" height="1250" alt={`${profile.name}, smiling in sunglasses, with a snow peak behind`} fetchpriority="high" />
+      <figcaption><b>{profile.name}</b>{profile.location}</figcaption>
+    </figure>
+
+    <div class="tile stat years" data-reveal style="--i:2">
+      <div class="viz span" aria-hidden="true"><i style="--w:3;--k:0"></i><i style="--w:3;--k:1"></i><i style="--w:3;--k:2"></i><i style="--w:4;--k:3"></i></div>
+      <p><b>~14 years</b> building mobile apps, at four companies since 2013</p>
+    </div>
+    <div class="tile stat reach" data-reveal style="--i:3">
+      <svg class="viz" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 58 C 30 56, 38 44, 58 46 S 86 30, 104 32 S 132 14, 150 18 S 182 6, 198 4"></path></svg>
+      <p><b>10M+</b> downloads of Moneycontrol, the app my team builds</p>
+    </div>
+    <div class="tile stat team" data-reveal style="--i:4">
+      <div class="viz dots" aria-hidden="true">{Array.from({ length: 10 }, (_, k) => <i style={`--k:${k}`}></i>)}</div>
+      <p><b>10 engineers</b> led across Android, iOS and Flutter</p>
+    </div>
+    <div class="tile stat banks" data-reveal style="--i:5">
+      <div class="viz names" aria-hidden="true"><i style="--k:0">HSBC UK</i><i style="--k:1">First Direct</i><i style="--k:2">M&amp;S Bank</i></div>
+      <p><b>3 UK banks</b> running the consent journeys I built</p>
+    </div>
+
+    <div class="tile clients" data-reveal style="--i:6">
+      <p>Products I’ve built for</p>
+      <ul>{clients.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </div>
+</section>

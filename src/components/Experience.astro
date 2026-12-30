@@ -3,24 +3,31 @@ import { education, jobs } from '../data/profile';
 ---
 
 <section id="experience" class="wrap experience">
-  <h2>Experience</h2>
-  <ol class="jobs">
+  <div class="head" data-reveal>
+    <h2>Nearly 14 years, four companies</h2>
+    <p>From enterprise Android apps in a team of three to leading the mobile engineers of a 10M+ download app.</p>
+  </div>
+  <ol class="roles" data-reveal>
     {
-      jobs.map((j) => (
+      jobs.map((j, i) => (
         <li>
-          <p class="period">{j.period}</p>
-          <div>
-            <h3>{j.role}</h3>
-            <p class="company">{j.company}</p>
-            <p>{j.summary}</p>
-            <ul>{j.highlights.map((h) => <li>{h}</li>)}</ul>
-          </div>
+          <details open={i === 0}>
+            <summary>
+              <span class="when">{j.period}</span>
+              <span class="who"><b>{j.company}</b>{j.role}</span>
+              <span class="plus" aria-hidden="true"></span>
+            </summary>
+            <div class="what">
+              <p>{j.summary}</p>
+              <ul>{j.highlights.map((h) => <li>{h}</li>)}</ul>
+            </div>
+          </details>
         </li>
       ))
     }
   </ol>
-</section>
-<section class="wrap education">
-  <h2>Education</h2>
-  <ul>{education.map((e) => <li><h3>{e.degree}</h3><p>{e.school}, {e.year}</p></li>)}</ul>
+  <div class="education" data-reveal>
+    <h3>Education</h3>
+    <ul>{education.map((e) => <li><b>{e.degree}</b>{e.school}, {e.year}</li>)}</ul>
+  </div>
 </section>

@@ -23,7 +23,7 @@ export const Modules = () => {
     <Screen t={t}>
       <div style={{ padding: '100px 40px 0' }}>
         <div style={{ fontSize: 48, fontWeight: 600, letterSpacing: '-0.025em' }}>Home</div>
-        <div style={{ color: t.soft }}>Native app, {loaded} features in Flutter</div>
+        <div style={{ color: t.soft }}>Native app, {loaded} {loaded === 1 ? "feature" : "features"} in Flutter</div>
       </div>
       {parts.map((p, i) => {
         const on = inOut(frame, 20 + i * 22, 204 + i * 3);

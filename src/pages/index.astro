@@ -1,31 +1,28 @@
 ---
-import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
 import Apps from '../components/Apps.astro';
 import Contact from '../components/Contact.astro';
+import Dock from '../components/Dock.astro';
 import Experience from '../components/Experience.astro';
-import Facts from '../components/Facts.astro';
-import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
 import Skills from '../components/Skills.astro';
-import Showcase from '../components/Showcase.astro';
-import { profile } from '../data/profile';
-import { asset } from '../lib/url';
+import Work from '../components/Work.astro';
+import Base from '../layouts/Base.astro';
 ---
 
 <Base>
-  <Nav />
+  <Dock />
   <main id="main">
-    <Showcase />
-    <Facts />
-    <section id="about" class="wrap about">
-      {profile.photo && <img src={asset(profile.photo)} alt={`${profile.name}, smiling, in front of a green hillside`} width="1040" height="1301" loading="lazy" />}
-      <div>
-        <h2>I lead the team, and I still write the code</h2>
-        {profile.about.map((p) => <p>{p}</p>)}
-      </div>
-    </section>
+    <Hero />
+    <Work />
     <Apps />
+    <About />
     <Skills />
     <Experience />
   </main>
   <Contact />
 </Base>
+
+<script>
+  import '../scripts/site';
+</script>
