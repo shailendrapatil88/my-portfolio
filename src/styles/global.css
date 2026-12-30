@@ -1,3 +1,12 @@
+/* Latin only: the package's own stylesheet also downloads files for scripts this site doesn't use. */
+@font-face {
+  font-family: 'Anybody Variable';
+  src: url('@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
 :root {
   /* Keep in step with film/src/theme.ts. */
   --ink: #2b0b33;

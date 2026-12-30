@@ -127,7 +127,7 @@ const [first, ...rest] = profile.name.split(' ');
     };
   }
 
-  document.fonts.load('850 100px "Anybody Variable"').then(() => {
+  document.fonts.load('850 100px "Anybody Variable"').finally(() => {
     const words = [...document.querySelectorAll<HTMLElement>('[data-flexword]')].map((r) => new FlexWord(r));
     words.forEach((w) => w.layout());
     if (reduce.matches) return;
