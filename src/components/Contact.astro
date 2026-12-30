@@ -1,18 +1,21 @@
 ---
 import { profile } from '../data/profile';
+import FlexWord from './FlexWord.astro';
 
 const links = [
   profile.email && { label: profile.email, href: `mailto:${profile.email}` },
-  profile.linkedin && { label: 'LinkedIn', href: profile.linkedin },
-  { label: 'GitHub', href: profile.github },
-  profile.resumeUrl && { label: 'Resume', href: profile.resumeUrl },
+  { label: 'Message me on LinkedIn', href: profile.linkedin },
+  { label: 'See my code on GitHub', href: profile.github },
+  profile.resumeUrl && { label: 'Read my resume', href: profile.resumeUrl },
 ].filter((l) => !!l);
 ---
 
 <footer id="contact">
-  <h2>Contact</h2>
-  <p>I'm based in {profile.location}. The best way to reach me is a message on LinkedIn.</p>
-  <ul>
-    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-  </ul>
+  <h2 aria-label="Say hello"><FlexWord word="Hello" colours={['pink', 'lemon', 'mint', 'coral', 'sky']} /></h2>
+  <div>
+    <p>I’m based in {profile.location}. Tell me what you’re building.</p>
+    <ul>
+      {links.map((l, i) => <li><a class:list={[i === 0 && 'button']} href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </div>
 </footer>

@@ -1,22 +1,26 @@
 ---
 import { projects } from '../data/profile';
+
+const poses = ['10 24 -7', '8 -22 6', '0 0 0', '16 28 -12'];
 ---
 
 <section id="projects">
-  <h2>Projects</h2>
-  <div class="projects">
-    {
-      projects.map((p) => (
-        <article>
-          <h3>{p.name}</h3>
-          <div>
-            <p>{p.summary}</p>
-            <p>{p.contribution}</p>
-            <p class="built">Built with {new Intl.ListFormat('en').format(p.stack)}.</p>
-            {p.link && <a href={p.link.href}>{p.link.label}</a>}
-          </div>
-        </article>
-      ))
-    }
+  <div class="projects-head">
+    <h2>Projects</h2>
+    <p>The phone shows my own illustration of how each one works, not the real screens.</p>
   </div>
+  {
+    projects.map((p, i) => (
+      <article class={`project p${(i % 4) + 1}`}>
+        <h3>{p.name}</h3>
+        <div class="dock" data-dock={p.film} data-pose={poses[i % 4]} />
+        <div class="story">
+          <p class="what">{p.summary}</p>
+          <p>{p.contribution}</p>
+          <p>Built with {new Intl.ListFormat('en').format(p.stack)}.</p>
+          {p.link && <p><a href={p.link.href}>{p.link.label}</a></p>}
+        </div>
+      </article>
+    ))
+  }
 </section>

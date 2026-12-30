@@ -1,5 +1,9 @@
 /** All the site's content lives in this file. */
 export interface Job {
+  /** Length in years. Sets how wide the job is drawn. */
+  years: number;
+  /** The kind of phone people carried at the time. */
+  phone: 'buttons' | 'slim' | 'notch' | 'full';
   company: string;
   role: string;
   period: string;
@@ -8,18 +12,13 @@ export interface Job {
 }
 
 export interface Project {
+  /** File name in public/film, without the extension. */
+  film: string;
   name: string;
   summary: string;
   contribution: string;
   stack: string[];
   link?: { label: string; href: string };
-}
-
-export interface Tool {
-  name: string;
-  use: string;
-  /** Which side of the stack diagram it sits on. */
-  side: 'flutter' | 'kotlin' | 'both';
 }
 
 export const profile = {
@@ -36,39 +35,21 @@ export const profile = {
   // Left empty on purpose: each appears in the contact section once filled in.
   email: '',
   resumeUrl: '',
+  /** Put a portrait in public/ and name it here, such as 'portrait.jpg', to add it to the About section. */
+  photo: '',
 };
 
-/** Drawn top to bottom, from what people see down to how the code is organised. */
-export const stack: { layer: string; tools: Tool[] }[] = [
-  {
-    layer: 'Design',
-    tools: [{ name: 'Material Design', use: 'Material 3, accessible and adaptive from phone to tablet', side: 'both' }],
-  },
-  {
-    layer: 'Interface',
-    tools: [
-      { name: 'Flutter', use: 'Mobile, web and add-to-app', side: 'flutter' },
-      { name: 'Jetpack Compose', use: 'Native Android interfaces', side: 'kotlin' },
-      { name: 'Compose Multiplatform', use: 'Compose interfaces shared beyond Android', side: 'kotlin' },
-    ],
-  },
-  {
-    layer: 'State and async',
-    tools: [
-      { name: 'Riverpod', use: 'State and dependency injection, with BLoC where a project uses it', side: 'flutter' },
-      { name: 'Coroutines', use: 'With StateFlow, and Hilt or Dagger for injection', side: 'kotlin' },
-    ],
-  },
-  {
-    layer: 'Structure',
-    tools: [{ name: 'Clean architecture', use: 'With MVVM, in modular codebases', side: 'both' }],
-  },
+/** The phone comes apart into these layers, front to back. */
+export const layers = [
+  { name: 'Interface', tools: 'Flutter, Jetpack Compose, Compose Multiplatform, Material 3', note: 'Accessible, and adaptive from phone to tablet.' },
+  { name: 'State', tools: 'Riverpod, BLoC, Coroutines, StateFlow', note: 'With Hilt or Dagger for injection on native Android.' },
+  { name: 'Architecture', tools: 'Clean architecture, MVVM, modular monorepos, server-driven UI', note: 'Business rules stay apart from the framework.' },
+  { name: 'Data', tools: 'REST, WebSocket, Protobuf, Room, Drift, SQLite', note: 'Offline first, syncing when the connection returns.' },
+  { name: 'Native platform', tools: 'Platform Channels, Pigeon, dynamic feature delivery, deep links', note: 'Where Flutter and the host app meet.' },
 ];
 
-/** Everything around the stack. */
+/** Everything around the layers. */
 export const alsoUsed: { area: string; tools: string }[] = [
-  { area: 'Data and networking', tools: 'REST, WebSocket, Protobuf, Retrofit, OkHttp, Dio, Room, Drift, SQLite' },
-  { area: 'Flutter and native together', tools: 'Platform Channels, Pigeon, dynamic feature delivery, WebView bridge, deep links' },
   { area: 'Testing', tools: 'JUnit, Mockito, mocktail, Espresso, WireMock, widget tests' },
   { area: 'Delivery', tools: 'Jenkins, GitLab CI, GitHub Actions, Fastlane, SonarQube, Crashlytics' },
   { area: 'Security', tools: 'AES-256, SSL pinning, biometric authentication' },
@@ -78,6 +59,8 @@ export const alsoUsed: { area: string; tools: string }[] = [
 export const jobs: Job[] = [
   {
     company: 'Network18 (Moneycontrol)',
+    years: 4.4,
+    phone: 'full',
     role: 'Technical Lead',
     period: '2022 to present',
     summary: 'I own technical direction and delivery quality for 10 engineers across the Markets, Editorial and Fintech squads.',
@@ -91,6 +74,8 @@ export const jobs: Job[] = [
   },
   {
     company: 'Globant',
+    years: 2.7,
+    phone: 'notch',
     role: 'Senior Software Engineer',
     period: '2019 to 2022',
     summary: 'I built open banking features for three regulated UK banks, in a team spread across time zones.',
@@ -101,6 +86,8 @@ export const jobs: Job[] = [
   },
   {
     company: 'Fujitsu Consulting India',
+    years: 3.5,
+    phone: 'slim',
     role: 'Application Developer',
     period: '2016 to 2019',
     summary: 'I delivered four mobile apps for three clients in diagnostics, agriculture and transit, in a team of six.',
@@ -112,6 +99,8 @@ export const jobs: Job[] = [
   },
   {
     company: 'Benchmark IT Solutions',
+    years: 3.2,
+    phone: 'buttons',
     role: 'Software Engineer',
     period: '2013 to 2016',
     summary: 'I developed four Android apps for enterprise clients in a team of three: GSI Designer, GSI Scout, BMonitored and FastRe.',
@@ -127,6 +116,7 @@ export const education = [
 export const projects: Project[] = [
   {
     name: 'Flutter inside Moneycontrol',
+    film: 'modules',
     summary: 'Six features, from mutual funds and watchlists to health insurance and the homepage, built once in Flutter and shipped inside the native Android and iOS apps.',
     contribution: 'I drove the move to Flutter and the integration into both host apps. Dropping duplicate native builds cut feature effort by about 40%, with no critical defects after launch.',
     stack: ['Flutter', 'Platform Channels', 'Pigeon', 'Android dynamic feature delivery'],
@@ -134,18 +124,21 @@ export const projects: Project[] = [
   },
   {
     name: 'Server-driven home screen',
+    film: 'server-driven',
     summary: 'A Moneycontrol home screen whose layout comes from the server, so content teams can change it without an app release.',
     contribution: 'I built it on the Strapi CMS and improved rendering speed by more than 70%.',
     stack: ['server-driven UI', 'Strapi'],
   },
   {
     name: 'Open banking consent',
+    film: 'consent',
     summary: 'The journey and dashboard where customers of HSBC UK, First Direct and Marks & Spencer Bank approve, view, renew and revoke third-party access to their accounts. The three apps have more than 7 million downloads.',
     contribution: 'I built full lifecycle management for all four consent types: account information, confirmation of funds, domestic and international payments, and variable recurring payments.',
     stack: ['Android', 'clean architecture', 'MVVM', 'JUnit', 'WireMock'],
   },
   {
     name: 'RIS Mobile for Roche',
+    film: 'lab',
     summary: 'An inventory app for regulated diagnostic labs that keeps working without a connection.',
     contribution: 'I built it offline-first, locked to a single app in Android kiosk mode.',
     stack: ['Android', 'Lock Task mode'],

@@ -9,12 +9,12 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.2",
     "@fontsource-variable/roboto-flex": "^6.0.2",
     "astro": "^7.5.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@material/material-color-utilities": "^0.4.0",
     "typescript": "^6.0.3"
   }
 }

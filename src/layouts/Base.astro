@@ -1,11 +1,11 @@
 ---
-import '@fontsource-variable/roboto-flex/wdth.css';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/roboto-flex/wght.css';
 import '../styles/global.css';
-import { schemeCss, seeds } from '../lib/schemes';
 import { profile } from '../data/profile';
+import { asset } from '../lib/url';
 
 const title = `${profile.name}, ${profile.title.toLowerCase()}`;
-const ids = seeds.map((s) => s.id);
 ---
 
 <!doctype html>
@@ -18,16 +18,10 @@ const ids = seeds.map((s) => s.id);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={profile.intro} />
     <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#2b0b33" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
-    <style is:inline set:html={schemeCss}></style>
-    <script is:inline define:vars={{ ids }}>
-      // Restore the visitor's colour before first paint.
-      try {
-        const saved = localStorage.getItem('seed');
-        if (ids.includes(saved)) document.documentElement.dataset.seed = saved;
-      } catch {}
-    </script>
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

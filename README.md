@@ -14,7 +14,20 @@ npm run build    # type check, then build to dist/
 
 ## Change the content
 
-Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page.
+Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page. To add a portrait, put it in `public/` and set `photo`.
+
+## Change the phone screens
+
+The films on the phone are made with [Remotion](https://remotion.dev) in `film/`, and the rendered files are in `public/film/`.
+
+```sh
+cd film && npm install
+npm run studio              # preview and edit
+npm run render              # render them all
+npm run render -- consent   # render one
+```
+
+They are illustrations, not the real app screens.
 
 ## Publish it
 
