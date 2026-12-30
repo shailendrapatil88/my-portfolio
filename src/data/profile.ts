@@ -149,12 +149,14 @@ export const apps = [
   {
     name: 'Mobile Interview Deck',
     film: 'deck',
+    status: 'In progress',
     summary: 'Interview practice for mobile developers: more than 3,300 questions with code, animated diagrams, quizzes and spaced-repetition flashcards. Every question works offline.',
     stack: ['Flutter', 'Riverpod', 'Drift', 'Lottie', 'Supabase'],
   },
   {
     name: 'Money basics',
     film: 'money',
+    status: 'In progress',
     summary: 'A private, offline-first money tracker in English, Hindi and Marathi. It covers spending, budgets, debts and savings goals, and works without a connection.',
     stack: ['Flutter', 'Riverpod', 'Drift', 'Melos monorepo', 'clean architecture'],
   },

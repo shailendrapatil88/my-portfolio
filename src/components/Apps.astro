@@ -15,6 +15,7 @@ const list = new Intl.ListFormat('en');
             <video src={asset(`film/small/${a.film}.mp4`)} poster={asset(`film/${a.film}.jpg`)} width="600" height="1300" muted loop playsinline preload="none" aria-hidden="true" />
             <div>
               <h3>{a.name}</h3>
+              <p class="status">{a.status}</p>
               <p>{a.summary}</p>
               <p>Built with {list.format(a.stack)}</p>
             </div>

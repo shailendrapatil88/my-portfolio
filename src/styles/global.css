@@ -132,6 +132,7 @@ dd { color: var(--soft); }
 .apps li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; }
 .apps video { display: block; width: 100%; max-width: 270px; height: auto; border-radius: 36px; border: 7px solid #05070b; outline: 1px solid var(--edge); }
 .apps li p { margin-top: 12px; color: var(--soft); }
+.apps li .status { margin-top: 4px; color: var(--accent); font-weight: 550; }
 .apps li p:last-child { color: var(--quiet); font-size: 0.9375rem; }
 .apps button { margin-top: 24px; padding: 10px 0; border: 0; background: none; color: var(--soft); font: inherit; font-size: 0.9375rem; cursor: pointer; }
 
