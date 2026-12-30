@@ -8,7 +8,7 @@ import path from 'node:path';
 const out = path.resolve('../public/film');
 const only = process.argv.slice(2);
 const browserExecutable = process.env.REMOTION_BROWSER;
-const posterAt = { portfolio: 150, modules: 160, 'server-driven': 0, consent: 74, lab: 120, profile: 120 };
+const posterAt = { portfolio: 150, modules: 160, 'server-driven': 0, consent: 74, lab: 120, profile: 120, deck: 30, money: 140 };
 
 await mkdir(out, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.tsx') });

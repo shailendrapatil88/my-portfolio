@@ -145,4 +145,17 @@ export const facts = [
 ];
 
 /** Personal apps. Leave the list empty to hide the section. */
-export const apps: { name: string; film: string; summary: string; stack: string[] }[] = [];
+export const apps = [
+  {
+    name: 'Mobile Interview Deck',
+    film: 'deck',
+    summary: 'Interview practice for mobile developers: more than 3,300 questions with code, animated diagrams, quizzes and spaced-repetition flashcards. Every question works offline.',
+    stack: ['Flutter', 'Riverpod', 'Drift', 'Lottie', 'Supabase'],
+  },
+  {
+    name: 'Money basics',
+    film: 'money',
+    summary: 'A private, offline-first money tracker in English, Hindi and Marathi. It covers spending, budgets, debts and savings goals, and works without a connection.',
+    stack: ['Flutter', 'Riverpod', 'Drift', 'Melos monorepo', 'clean architecture'],
+  },
+];
