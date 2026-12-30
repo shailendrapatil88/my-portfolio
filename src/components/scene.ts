@@ -149,14 +149,29 @@ function drawing(kind: 'state' | 'architecture' | 'data' | 'native') {
   return t;
 }
 
+/** The drawing in its final colours, for a material that ignores light. */
+function tinted(map: CanvasTexture) {
+  const c = map.image as HTMLCanvasElement;
+  const g = c.getContext('2d')!;
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = ACCENT;
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'lighten';
+  g.fillStyle = '#35435a';
+  g.fillRect(0, 0, c.width, c.height);
+  map.colorSpace = SRGBColorSpace;
+  return map;
+}
+
 export class Phone extends Group {
   private screenMaterial = new MeshBasicMaterial({ toneMapped: false });
   private front = new Group();
   private back = new Group();
-  private plates: { group: Group; ink: MeshStandardMaterial; edge: LineBasicMaterial; glow: number }[] = [];
+  private plates: { group: Group; glowTo: (glow: number) => void; map: Texture; edge: LineBasicMaterial; glow: number }[] = [];
   film = '';
 
-  constructor(private films: Films, withInside: boolean) {
+  /** `light` swaps the see-through, reflective parts for solid ones that phones can draw quickly. */
+  constructor(private films: Films, withInside: boolean, light: boolean) {
     super();
     const metal = new MeshStandardMaterial({ color: '#8b95a8', metalness: 1, roughness: 0.28 });
     const rear = new MeshStandardMaterial({ color: '#2a3342', metalness: 0.55, roughness: 0.38 });
@@ -193,18 +208,25 @@ export class Phone extends Group {
     camera.position.set(0, H / 2 - 0.26, 0.03);
     const glass = new Mesh(panel(W - 0.08, H - 0.08, 0.39), new MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06, transparent: true, opacity: 0.07, depthWrite: false }));
     glass.position.z = 0.034;
-    this.front.add(bezel, screen, camera, glass);
+    this.front.add(bezel, screen, camera);
+    if (!light) this.front.add(glass);
 
     if (withInside) {
       for (const kind of ['state', 'architecture', 'data', 'native'] as const) {
         const group = new Group();
         const map = drawing(kind);
-        const ink = new MeshStandardMaterial({ color: '#1d2738', metalness: 0.5, roughness: 0.4, emissive: ACCENT, emissiveMap: map, emissiveIntensity: 0.4, transparent: true, opacity: 0.94 });
+        const ink = light
+          ? new MeshBasicMaterial({ map: tinted(map) })
+          : new MeshStandardMaterial({ color: '#1d2738', metalness: 0.5, roughness: 0.4, emissive: ACCENT, emissiveMap: map, transparent: true, opacity: 0.94 });
         const edge = new LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.4 });
         const outline = new Line(new BufferGeometry().setFromPoints([...rounded(W - 0.1, H - 0.1, 0.4).getPoints(12), rounded(W - 0.1, H - 0.1, 0.4).getPoints(1)[0]]), edge);
         outline.position.z = 0.005;
         group.add(new Mesh(panel(W - 0.1, H - 0.1, 0.4), ink), outline);
-        this.plates.push({ group, ink, edge, glow: 0 });
+        this.plates.push({
+          group, edge, glow: 0,
+          map: ink instanceof MeshBasicMaterial ? ink.map! : map,
+          glowTo: (g) => (ink instanceof MeshBasicMaterial ? ink.color.setScalar(0.62 + g * 0.5) : (ink.emissiveIntensity = 0.32 + g * 1.1)),
+        });
         this.add(group);
       }
     }
@@ -224,7 +246,7 @@ export class Phone extends Group {
   prepare(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
     this.plates.forEach((p) => {
       p.group.visible = true;
-      if (p.ink.emissiveMap) renderer.initTexture(p.ink.emissiveMap);
+      renderer.initTexture(p.map);
     });
     renderer.compile(scene, camera);
     this.open(0, -1, 1);
@@ -241,7 +263,7 @@ export class Phone extends Group {
       p.group.position.z = gap * (1 - i);
       slide(i + 1, p.group);
       p.glow = MathUtils.lerp(p.glow, active === i + 1 ? 1 : 0, ease);
-      p.ink.emissiveIntensity = 0.32 + p.glow * 1.1;
+      p.glowTo(p.glow);
       p.edge.opacity = 0.3 + p.glow * 0.7;
     });
     this.back.position.z = -gap * 2.35;
