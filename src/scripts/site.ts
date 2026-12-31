@@ -100,12 +100,10 @@ function align() {
     const { offsetWidth: w, offsetHeight: h } = stage;
     const name = stage.dataset.stage!;
     const tall = name === 'peak' && !desk.matches;
-    // On wide screens the opening's photo is raised, so the name sits below the face,
-    // and runs 60px past its section, where it fades out.
+    // On wide screens the opening's photo is raised, so the face sits level with
+    // the name, and runs 60px past its section, where it fades out.
     const up = name === 'peak' && !tall ? w * 0.055 : 0;
-    // On a sideways tablet it stays small enough for the face to clear the tiles.
-    const cap = name === 'peak' && w < 1280 ? w * 1.12 : Infinity;
-    const width = tall ? w : Math.min(cap, Math.max(w, (h + (up ? up + 60 : 0)) * ratio[name]));
+    const width = tall ? w : Math.max(w, (h + (up ? up + 60 : 0)) * ratio[name]);
     const left = name === 'peak' ? Math.min(width - w, 80) : (width - w) / 2;
     stage.style.setProperty('--sw', `${width}px`);
     stage.style.setProperty('--ox', `${left}px`);
