@@ -211,6 +211,56 @@ if (matchMedia('(hover: hover)').matches) {
   );
 }
 
+// Touch feedback: light spreads from the fingertip and the control gives slightly, then springs back.
+let release: (() => void) | undefined;
+const press = (el: HTMLElement, x: number, y: number) => {
+  const light = document.createElement('span');
+  light.className = 'touch';
+  light.setAttribute('aria-hidden', 'true');
+  el.append(light);
+  const r = light.getBoundingClientRect();
+  light.style.setProperty('--tx', `${x - r.left}px`);
+  light.style.setProperty('--ty', `${y - r.top}px`);
+  light.style.setProperty('--td', `${Math.min(420, Math.max(120, r.width * 1.6))}px`);
+  const began = performance.now();
+  // A whole job row gives through its tile. Large things move less than small ones.
+  const body = el.matches('summary') ? el.closest<HTMLElement>('.glass')! : el;
+  const depth = String(1 - Math.min(0.06, 7 / body.offsetWidth));
+  const down = motion ? body.animate({ scale: ['1', depth] }, { duration: 160, easing: 'ease-out', fill: 'forwards' }) : null;
+  return () => {
+    // A quick tap still shows for long enough to be seen.
+    setTimeout(
+      () => {
+        down?.cancel();
+        if (motion) body.animate({ scale: [depth, '1.012', '1'] }, { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+        light.animate({ opacity: [1, 0] }, { duration: 320, easing: 'ease-out', fill: 'forwards' }).finished.then(() => light.remove());
+      },
+      Math.max(0, 170 - (performance.now() - began)),
+    );
+  };
+};
+addEventListener(
+  'pointerdown',
+  (e) => {
+    const el = (e.target as Element).closest?.<HTMLElement>('a, button, summary');
+    if (!el || !e.isPrimary || e.button) return;
+    release?.();
+    const start = () => (release = press(el, e.clientX, e.clientY));
+    // A finger that starts a scroll shouldn't light anything up, so touch waits a moment.
+    const wait = e.pointerType === 'touch' ? setTimeout(start, 70) : (start(), 0);
+    const end = (up: Event) => {
+      clearTimeout(wait);
+      if (!release && up.type === 'pointerup') start();
+      release?.();
+      release = undefined;
+      off.abort();
+    };
+    const off = new AbortController();
+    for (const type of ['pointerup', 'pointercancel']) addEventListener(type, end, { signal: off.signal });
+  },
+  { passive: true },
+);
+
 // Light and dark.
 const toggle = document.querySelector<HTMLButtonElement>('.dock .theme')!;
 const describe = () => toggle.setAttribute('aria-label', `Switch to the ${root.dataset.theme === 'light' ? 'dark' : 'light'} theme`);

@@ -17,6 +17,7 @@
   --accent: #ffb938;
   --accent-ink: #ffb938;
   --edge: #ffffff47;
+  --glow: 40%;
   --body: #1b2f55;
   --wash: linear-gradient(#0c1a3833, #0c1a3857);
   --flat: linear-gradient(150deg, #ffffff1f, #ffffff0d);
@@ -39,6 +40,7 @@
   --on-ink: #ffffff;
   --accent-ink: #7a4a00;
   --edge: #0c1a3852;
+  --glow: 17%;
   --wash: linear-gradient(#f3f8ffd9, #e6eefad9);
   --flat: linear-gradient(150deg, #ffffffd1, #ffffff80);
   --rim: linear-gradient(135deg, #ffffff, #ffffff66 40%, #ffffff40 62%, #ffffffe6);
@@ -48,12 +50,13 @@
 * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 ul, ol { list-style: none; }
-html { scroll-padding-top: 72px; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: 72px; overflow-x: clip; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img, video, svg { display: block; }
 a { color: inherit; text-underline-offset: 0.25em; text-decoration-color: var(--edge); }
-a:hover { text-decoration-color: currentColor; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:where(a, button, summary) { position: relative; touch-action: manipulation; }
+:where(button, summary) { -webkit-user-select: none; user-select: none; }
 ::selection { background: var(--accent); color: #0d1b33; }
 :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
 h1, h2, h3 { font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
@@ -80,10 +83,8 @@ div.view { background: var(--img) calc(var(--ox, 0px) * -1) 0 / var(--sw, cover)
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .button { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 99px; background: var(--fill); box-shadow: inset 0 1px 1px #ffffff52, inset 0 -1px 1px #ffffff1f; font-weight: 600; text-decoration: none; transition: scale 0.25s var(--ease), background-color 0.25s; }
-.button:hover { background: color-mix(in srgb, var(--ink) 26%, transparent); }
 .button:active { scale: 0.96; }
 .button.solid { background: var(--on); color: var(--on-ink); }
-.button.solid:hover { background: var(--accent); color: #0d1b33; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .chips li { padding: 5px 13px; border-radius: 99px; background: var(--fill); font-size: 0.9375rem; }
@@ -127,7 +128,6 @@ h1 { font-size: clamp(3rem, 4.6vw, 5.2rem); letter-spacing: -0.04em; line-height
 .who .button { text-shadow: none; }
 .who .button:not(.solid) { background: #10203e9e; }
 .who .button.solid { background: #fffffff0; color: #0d1b33; }
-.who .button.solid:hover { background: var(--accent); }
 
 .board .glass { padding: 22px 24px; }
 .board .glass h2 { font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--soft); }
@@ -258,6 +258,22 @@ div.view { background-color: transparent; }
 .cta h2 { max-width: 14em; font-size: clamp(2.5rem, 6.6vw, 5.75rem); letter-spacing: -0.05em; line-height: 0.98; }
 .cta .actions { margin-top: clamp(28px, 4vw, 48px); }
 .fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; margin-top: 24px; font-size: 0.9375rem; color: #fff; text-shadow: 0 1px 10px #050e22b3; }
+
+/* Hover only where there is a pointer that hovers: on touch screens it would stick after a tap */
+@media (hover: hover) {
+  a:hover { text-decoration-color: currentColor; }
+  .button:hover { background: color-mix(in srgb, var(--ink) 26%, transparent); }
+  .button.solid:hover, .who .button.solid:hover { background: var(--accent); color: #0d1b33; }
+}
+
+/* Touch: light spreads through the glass from the fingertip and keeps to the shape of what was touched */
+.touch { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 34%, transparent); }
+.touch::before { content: ''; position: absolute; left: var(--tx); top: var(--ty); width: var(--td); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(closest-side, color-mix(in srgb, currentColor var(--glow), transparent), color-mix(in srgb, currentColor calc(var(--glow) * 0.4), transparent) 60%, transparent); animation: spread 0.5s var(--ease); }
+.button.solid, .dock .mark { --glow: 17%; }
+.device .touch { --glow: 34%; color: #fff; border-radius: 26px; }
+summary .touch { inset: 0 calc(-1 * clamp(20px, 3vw, 44px)); border-radius: var(--round); }
+.more a { display: inline-block; }
+.more .touch { inset: -9px -14px; border-radius: 99px; }
 
 /* A light that follows the pointer */
 @media (hover: hover) {
@@ -412,9 +428,11 @@ div.view { background-color: transparent; }
 .motion .about .word.lit { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .touch::before { animation: none; }
 }
 @keyframes float-in { from { opacity: 0; transform: translateY(34px) scale(0.93); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes grow { from { transform: scaleX(0); } }
+@keyframes spread { from { scale: 0.2; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.8); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
