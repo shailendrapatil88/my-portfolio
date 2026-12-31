@@ -3,28 +3,31 @@ import { projects } from '../data/profile';
 import Device from './Device.astro';
 ---
 
-<section id="work" class="wrap work">
-  <div class="head" data-reveal>
-    <h2>Selected work</h2>
-    <p>Four projects from fintech, banking and healthcare, each with the result it delivered.</p>
-  </div>
-  <div class="cases">
-    {
-      projects.map((p, i) => (
-        <article class="case" style={`--i:${i};--tint:${p.tint}`}>
-          <div class="text">
-            <p class="client">{p.client}</p>
-            <h3>{p.name}</h3>
-            <p class="metric"><b>{p.metric.value}</b> <span>{p.metric.caption}</span></p>
-            <p class="summary">{p.summary}</p>
-            <ul class="chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
-            {p.link && <p class="more"><a href={p.link.href}>{p.link.label}</a></p>}
-          </div>
-          <div class="media" data-reveal>
-            <Device film={p.film} label={p.name} />
-          </div>
-        </article>
-      ))
-    }
+<section id="work" class="work stage" data-stage="ridge">
+  <div class="view" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <h2>Selected work</h2>
+      <p>Four projects from fintech, banking and healthcare, each with the result it delivered.</p>
+    </div>
+    <div class="cases">
+      {
+        projects.map((p) => (
+          <article class="glass case" data-reveal style={`--tint:${p.tint}`}>
+            <div class="text">
+              <p class="soft">{p.client}</p>
+              <h3>{p.name}</h3>
+              <p class="result"><b>{p.metric.value}</b> <span>{p.metric.caption}</span></p>
+              <p class="summary">{p.summary}</p>
+              <ul class="chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              {p.link && <p class="more"><a href={p.link.href}>{p.link.label}</a></p>}
+            </div>
+            <div class="media">
+              <Device film={p.film} label={p.name} />
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>

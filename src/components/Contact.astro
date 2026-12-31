@@ -9,10 +9,13 @@ const links = [
 ].filter((l) => !!l);
 ---
 
-<footer id="contact" class="wrap contact">
-  <div class="cta" data-reveal>
-    <h2>Building a mobile app, or the team to ship it? Let’s talk.</h2>
-    <p class="actions">{links.map((l, i) => <a class:list={['button', i === 0 ? 'ink' : 'line']} href={l.href}>{l.label}</a>)}</p>
+<footer id="contact" class="contact stage" data-stage="snow">
+  <div class="view" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="glass cta" data-reveal>
+      <h2>Building a mobile app, or the team to ship it? Let’s talk.</h2>
+      <p class="actions">{links.map((l, i) => <a class:list={['button', i === 0 && 'solid']} href={l.href}>{l.label}</a>)}</p>
+    </div>
+    <p class="fine"><span>{profile.name}, {profile.location}</span><span>The phone screens on this page are illustrations, not the real apps.</span></p>
   </div>
-  <p class="fine"><span>{profile.name}, {profile.location}</span><span>The phone screens on this page are illustrations, not the real apps.</span></p>
 </footer>

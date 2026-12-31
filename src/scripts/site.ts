@@ -1,6 +1,7 @@
 /** Everything that moves on the page. Without it the page is complete and still. */
 const root = document.documentElement;
 const motion = root.classList.contains('motion');
+const still = !motion;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const all = <T extends Element>(q: string) => [...document.querySelectorAll<T>(q)];
 
@@ -34,8 +35,11 @@ const films = new IntersectionObserver(
   },
   { threshold: 0.3 },
 );
-all<HTMLVideoElement>('video[data-film]').forEach((v) => {
+const load = (v: HTMLVideoElement) => {
   v.src = `${v.dataset.base}${small ? 'small/' : ''}${v.dataset.film}.mp4`;
+};
+all<HTMLVideoElement>('video[data-film]').forEach((v) => {
+  load(v);
   if (!motion) v.dataset.held = '';
   v.addEventListener('play', () => label(v));
   v.addEventListener('pause', () => label(v));
@@ -87,13 +91,81 @@ function light() {
   lit = n;
 }
 
-// Work cards pile up while they fit on the screen.
-const cases = all<HTMLElement>('.case');
-const pile = document.querySelector<HTMLElement>('.cases')!;
-function fit() {
-  const top = parseFloat(getComputedStyle(pile).getPropertyValue('--top')) || 0;
-  const room = innerHeight - top - 14 * cases.length - 16;
-  pile.classList.toggle('stack', motion && cases.every((c) => c.offsetHeight <= room));
+// Glass. Each tile shows a blurred copy of the photo behind it, lined up once with the
+// sharp one. Nothing is blurred while scrolling, which is what keeps phones smooth.
+const ratio: Record<string, number> = { peak: 4 / 3, ridge: 1600 / 1326, snow: 1800 / 758 };
+const desk = matchMedia('(min-width: 1280px)');
+function align() {
+  for (const stage of all<HTMLElement>('[data-stage]')) {
+    const { offsetWidth: w, offsetHeight: h } = stage;
+    const name = stage.dataset.stage!;
+    const tall = name === 'peak' && !desk.matches;
+    // On wide screens the opening's photo is raised, so the name sits below the face,
+    // and runs 60px past its section, where it fades out.
+    const up = name === 'peak' && !tall ? w * 0.055 : 0;
+    const width = tall ? w : Math.max(w, (h + (up ? up + 60 : 0)) * ratio[name]);
+    const left = name === 'peak' ? Math.min(width - w, 80) : (width - w) / 2;
+    stage.style.setProperty('--sw', `${width}px`);
+    stage.style.setProperty('--ox', `${left}px`);
+    stage.style.setProperty('--oy', `${up}px`);
+    for (const tile of stage.querySelectorAll<HTMLElement>('.glass')) {
+      let x = 0;
+      let y = 0;
+      for (let e: HTMLElement | null = tile; e && e !== stage; e = e.offsetParent as HTMLElement | null) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+      }
+      tile.style.setProperty('--x', `${x + left}px`);
+      tile.style.setProperty('--y', `${y + up}px`);
+    }
+  }
+}
+
+// Switches in the opening: one button shows one panel. In a segmented control a thumb
+// slides to the choice, its leading edge first, so it stretches like a drop.
+const settle: (() => void)[] = [];
+for (const box of all<HTMLElement>('[data-switch], [data-player]')) {
+  const group = box.querySelector<HTMLElement>('[role=group]')!;
+  const buttons = [...group.querySelectorAll('button')];
+  const panels = [...box.querySelectorAll<HTMLElement>('.panel')];
+  const video = box.querySelector('video');
+  let at = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  let thumb: HTMLElement | undefined;
+  if (group.classList.contains('seg')) {
+    thumb = document.createElement('i');
+    thumb.className = 'thumb';
+    group.prepend(thumb);
+    group.classList.add('live');
+  }
+  const move = () => {
+    if (!thumb) return;
+    thumb.style.left = `${buttons[at].offsetLeft}px`;
+    thumb.style.right = `${group.clientWidth - buttons[at].offsetLeft - buttons[at].offsetWidth}px`;
+  };
+  settle.push(move);
+  buttons.forEach((b, i) =>
+    b.addEventListener('click', () => {
+      if (i === at) return;
+      if (thumb) thumb.dataset.to = i > at ? 'right' : 'left';
+      at = i;
+      buttons.forEach((o, k) => o.setAttribute('aria-pressed', String(k === i)));
+      panels.forEach((p, k) => {
+        p.hidden = k !== i;
+        p.classList.toggle('fresh', k === i);
+      });
+      move();
+      if (group.scrollWidth > group.clientWidth) group.scrollTo({ left: b.offsetLeft - (group.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+      if (video) {
+        const device = video.closest<HTMLElement>('.device')!;
+        device.dataset.label = panels[i].querySelector('h2')!.textContent!;
+        video.dataset.film = b.dataset.film;
+        video.poster = `${video.dataset.base}${b.dataset.film}.jpg`;
+        load(video);
+        if (!('held' in video.dataset)) video.play().catch(() => {});
+        label(video);
+      }
+    }),
+  );
 }
 
 let queued = false;
@@ -112,18 +184,24 @@ addEventListener(
   { passive: true },
 );
 new ResizeObserver(() => {
-  fit();
+  align();
+  settle.forEach((f) => f());
   place();
   update();
 }).observe(document.body);
-document.fonts.ready.then(place);
+document.fonts.ready.then(() => {
+  align();
+  settle.forEach((f) => f());
+  place();
+});
 
-// A soft light follows the pointer across the tiles.
+// A soft light follows the pointer across the glass.
 if (matchMedia('(hover: hover)').matches) {
+  all('.glass').forEach((g) => g.insertAdjacentHTML('afterbegin', '<span class="shine" aria-hidden="true"></span>'));
   addEventListener(
     'pointermove',
     (e) => {
-      const tile = (e.target as Element).closest?.<HTMLElement>('.tile');
+      const tile = (e.target as Element).closest?.<HTMLElement>('.glass');
       if (!tile) return;
       const r = tile.getBoundingClientRect();
       tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -141,7 +219,7 @@ toggle.addEventListener('click', () => {
   const next = root.dataset.theme === 'light' ? 'dark' : 'light';
   const apply = () => {
     root.dataset.theme = next;
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = next === 'light' ? '#f1f1ee' : '#0b0b0c';
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = next === 'light' ? '#dce7f5' : '#0c1a34';
     describe();
   };
   try {

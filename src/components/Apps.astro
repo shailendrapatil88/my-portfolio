@@ -10,9 +10,9 @@ import Device from './Device.astro';
         <h2>Apps I’m building on my own</h2>
         <p>Two Flutter apps I design, architect and build myself. Both are in progress.</p>
       </div>
-      <ul>
+      <ul class="pair">
         {apps.map((a, i) => (
-          <li class={`app ${a.film}`} data-reveal style={`--i:${i}`}>
+          <li class={`glass app ${a.film}`} data-reveal style={`--i:${i}`}>
             <div class="text">
               <p class="status">{a.status}</p>
               <h3>{a.name}</h3>

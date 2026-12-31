@@ -1,46 +1,84 @@
 ---
-import { clients, profile } from '../data/profile';
+import { apps, jobs, profile, projects, skills } from '../data/profile';
 import { asset } from '../lib/url';
+import Device from './Device.astro';
 
-const headline = 'I’m Shailendra. I lead mobile teams and still write the code.'.split(' ');
+const career = [...jobs].reverse();
+const total = skills.reduce((n, s) => n + s.tools.length, 0);
 ---
 
-<section class="hero wrap">
-  <div class="bento">
-    <div class="tile intro" data-reveal>
-      <p class="role">{profile.title}</p>
-      <div>
-        <h1>{headline.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h1>
-        <p class="lede">Nearly 14 years of Android and Flutter across fintech, banking, healthcare and enterprise. Today I lead the 10 engineers behind Moneycontrol’s mobile apps.</p>
-        <p class="actions"><a class="button solid" href="#work">See my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
+<section class="hero stage" data-stage="peak">
+  <picture class="view">
+    <source media="(max-width: 1279px)" srcset={asset('scene/peak-tall.jpg')} />
+    <img src={asset('scene/peak.jpg')} alt={`${profile.name}, smiling in sunglasses, with snow peaks behind`} fetchpriority="high" />
+  </picture>
+
+  <div class="wrap board">
+    <header class="who">
+      <h1>{profile.name}</h1>
+      <p class="lede">{profile.title} in Pune. Nearly 14 years of Android and Flutter across fintech, banking and healthcare.</p>
+      <p class="actions"><a class="button solid" href="#work">See my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
+    </header>
+
+    <div class="glass player" data-player>
+      <div class="show">
+        <div class="seg" role="group" aria-label="Choose a project">
+          {projects.map((p, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-film={p.film}>{p.short}</button>)}
+        </div>
+        {projects.map((p, i) => (
+          <div class="panel" hidden={i !== 0}>
+            <p class="result"><b>{p.metric.value}</b><span>{p.brief.caption}</span></p>
+            <h2>{p.name}</h2>
+            <p class="soft">{p.brief.text}</p>
+          </div>
+        ))}
       </div>
+      <Device film={projects[0].film} label={projects[0].name} />
     </div>
 
-    <figure class="tile photo" data-reveal style="--i:1">
-      <img src={asset('me.jpg')} width="1000" height="1250" alt={`${profile.name}, smiling in sunglasses, with a snow peak behind`} fetchpriority="high" />
-      <figcaption><b>{profile.name}</b>{profile.location}</figcaption>
-    </figure>
-
-    <div class="tile stat years" data-reveal style="--i:2">
-      <div class="viz span" aria-hidden="true"><i style="--w:3;--k:0"></i><i style="--w:3;--k:1"></i><i style="--w:3;--k:2"></i><i style="--w:4;--k:3"></i></div>
-      <p><b>~14 years</b> building mobile apps, at four companies since 2013</p>
-    </div>
-    <div class="tile stat reach" data-reveal style="--i:3">
-      <svg class="viz" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 58 C 30 56, 38 44, 58 46 S 86 30, 104 32 S 132 14, 150 18 S 182 6, 198 4"></path></svg>
-      <p><b>10M+</b> downloads of Moneycontrol, the app my team builds</p>
-    </div>
-    <div class="tile stat team" data-reveal style="--i:4">
-      <div class="viz dots" aria-hidden="true">{Array.from({ length: 10 }, (_, k) => <i style={`--k:${k}`}></i>)}</div>
-      <p><b>10 engineers</b> led across Android, iOS and Flutter</p>
-    </div>
-    <div class="tile stat banks" data-reveal style="--i:5">
-      <div class="viz names" aria-hidden="true"><i style="--k:0">HSBC UK</i><i style="--k:1">First Direct</i><i style="--k:2">M&amp;S Bank</i></div>
-      <p><b>3 UK banks</b> running the consent journeys I built</p>
+    <div class="glass reach">
+      <h2>App downloads</h2>
+      <p class="figure">10M+</p>
+      <div class="bars soft">Moneycontrol<i style="--w:100%"></i>UK bank apps, 7M+<i style="--w:70%"></i></div>
     </div>
 
-    <div class="tile clients" data-reveal style="--i:6">
-      <p>Products I’ve built for</p>
-      <ul>{clients.map((c) => <li>{c}</li>)}</ul>
+    <div class="glass team">
+      <h2>Engineers I lead</h2>
+      <p class="figure">10</p>
+      <div class="dots" aria-hidden="true">{Array.from({ length: 10 }, () => <i></i>)}</div>
+      <p class="soft">Android, iOS and Flutter</p>
+    </div>
+
+    <div class="glass release">
+      <div>
+        <h2>Release cycle</h2>
+        <p class="figure">Under 30&nbsp;min</p>
+        <p class="soft">Down from hours, on Flutter pipelines I built</p>
+      </div>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"></circle><path class="arc" pathLength="1" d="M50 10A40 40 0 0 1 50 90"></path><path class="hand" d="M50 50V22"></path></svg>
+    </div>
+
+    <div class="glass career" data-switch>
+      <h2>Career</h2>
+      <div class="strip" role="group" aria-label="Choose a company">
+        {career.map((j, i) => <button type="button" aria-pressed={i === career.length - 1 ? 'true' : 'false'}>{j.short}</button>)}
+      </div>
+      {career.map((j, i) => <p class="panel" hidden={i !== career.length - 1}><b>{j.role}, {j.period}.</b> {j.brief}</p>)}
+    </div>
+
+    <div class="glass tools" data-switch>
+      <div class="row"><h2>What I work with</h2><p class="soft">{total} skills in {skills.length} areas</p></div>
+      <div class="seg" role="group" aria-label="Choose a skill area">
+        {skills.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.short}</button>)}
+      </div>
+      {skills.map((s, i) => <ul class="chips panel" hidden={i !== 0}>{s.tools.map((t, k) => <li style={`--k:${k}`}>{t}</li>)}</ul>)}
+    </div>
+
+    <div class="glass own">
+      <h2>My own apps, in progress</h2>
+      {apps.map((a) => (
+        <a href="#apps"><img src={asset(`film/${a.film}.jpg`)} width="48" height="48" alt="" /><span><b>{a.name}</b><span class="soft">{a.brief}</span></span></a>
+      ))}
     </div>
   </div>
 </section>
