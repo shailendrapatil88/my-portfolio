@@ -6,7 +6,7 @@ import font from '@fontsource-variable/instrument-sans/files/instrument-sans-lat
 
 // The photo behind each glass section: a sharp copy, and a blurred one that the tiles show.
 const scene = (n: string) => `url(${asset(`scene/${n}.jpg`)})`;
-const scenes = `[data-stage=peak]{--img:${scene('peak')};--blur:${scene('peak-blur')}}@media(max-width:1279px){[data-stage=peak]{--img:${scene('peak-tall')};--blur:${scene('peak-tall-blur')}}}[data-stage=ridge]{--img:${scene('ridge')};--blur:${scene('ridge-blur')}}[data-stage=snow]{--img:${scene('snow')};--blur:${scene('snow-blur')}}`;
+const scenes = `[data-stage=peak]{--img:${scene('peak')};--blur:${scene('peak-blur')}}@media(max-width:999px){[data-stage=peak]{--img:${scene('peak-tall')};--blur:${scene('peak-tall-blur')}}}[data-stage=ridge]{--img:${scene('ridge')};--blur:${scene('ridge-blur')}}[data-stage=snow]{--img:${scene('snow')};--blur:${scene('snow-blur')}}`;
 
 const title = `${profile.name}, ${profile.title.toLowerCase()}`;
 ---

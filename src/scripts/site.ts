@@ -94,7 +94,7 @@ function light() {
 // Glass. Each tile shows a blurred copy of the photo behind it, lined up once with the
 // sharp one. Nothing is blurred while scrolling, which is what keeps phones smooth.
 const ratio: Record<string, number> = { peak: 4 / 3, ridge: 1600 / 1326, snow: 1800 / 758 };
-const desk = matchMedia('(min-width: 1280px)');
+const desk = matchMedia('(min-width: 1000px)');
 function align() {
   for (const stage of all<HTMLElement>('[data-stage]')) {
     const { offsetWidth: w, offsetHeight: h } = stage;
@@ -103,7 +103,9 @@ function align() {
     // On wide screens the opening's photo is raised, so the name sits below the face,
     // and runs 60px past its section, where it fades out.
     const up = name === 'peak' && !tall ? w * 0.055 : 0;
-    const width = tall ? w : Math.max(w, (h + (up ? up + 60 : 0)) * ratio[name]);
+    // On a sideways tablet it stays small enough for the face to clear the tiles.
+    const cap = name === 'peak' && w < 1280 ? w * 1.12 : Infinity;
+    const width = tall ? w : Math.min(cap, Math.max(w, (h + (up ? up + 60 : 0)) * ratio[name]));
     const left = name === 'peak' ? Math.min(width - w, 80) : (width - w) / 2;
     stage.style.setProperty('--sw', `${width}px`);
     stage.style.setProperty('--ox', `${left}px`);
