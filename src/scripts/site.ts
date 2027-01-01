@@ -86,6 +86,10 @@ cases.forEach((c) => {
   });
 });
 
+// Photos: a tap brings a print to the top of the pile.
+let pile = 1;
+all<HTMLElement>('.print').forEach((p) => p.addEventListener('click', () => (p.style.zIndex = String(++pile))));
+
 // The bar shows which part of the page is on screen.
 const links = all<HTMLAnchorElement>('.links a');
 const targets = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);

@@ -179,6 +179,18 @@ h1 span { display: block; }
 .app .device { width: clamp(150px, 15vw, 200px); aspect-ratio: 600 / 1000; border-bottom: 0; border-radius: 34px 34px 0 0; }
 .app .device video { object-position: top; border-radius: 27px 27px 0 0; }
 
+/* About: three prints on the table. A tap brings one to the top. */
+.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; padding-top: var(--section); }
+.deck { position: relative; aspect-ratio: 1 / 1.14; }
+.print { position: absolute; top: var(--y); left: var(--x); width: 60%; padding: 0; border: clamp(6px, 0.8vw, 10px) solid #fff; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px #131b2e33, 0 24px 40px -18px #131b2e73; rotate: var(--turn); transition: rotate 0.9s var(--ease), translate 0.9s var(--ease), scale 0.4s var(--ease); }
+.print img { width: 100%; height: auto; border-radius: 2px; }
+.print:nth-child(1) { --x: 0%; --y: 9%; --turn: -8deg; }
+.print:nth-child(2) { --x: 39%; --y: 0%; --turn: 6deg; }
+.print:nth-child(3) { --x: 20%; --y: 33%; --turn: -2deg; }
+.print .touch { border-radius: 2px; }
+.me-text h2 { margin-bottom: 18px; font: 600 1.0625rem var(--font); letter-spacing: 0; color: var(--pine); }
+.me-text p { font: 500 clamp(1.5rem, 2.9vw, 2.625rem)/1.18 var(--display); letter-spacing: -0.035em; }
+
 /* Skills: one ruled sheet */
 .skills { padding-top: var(--section); }
 .sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); }
@@ -191,7 +203,6 @@ h1 span { display: block; }
 
 /* Experience: the page turns to night for the long view */
 .experience { margin-top: var(--section); padding-block: var(--section); background: var(--ink); color: #fff; --line: #ffffff2e; --soft: #c3cbdb; --glow: 34%; }
-.about { max-width: 24em; margin-bottom: var(--section); font: 500 clamp(1.625rem, 3.4vw, 3rem)/1.16 var(--display); letter-spacing: -0.035em; }
 .career { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 .since { position: sticky; top: 28vh; }
 .year { height: 1em; overflow: hidden; font: 600 clamp(6rem, 15vw, 13.5rem)/1 var(--display); letter-spacing: -0.06em; }
@@ -235,6 +246,7 @@ h1 span { display: block; }
   .button.solid:hover { background: var(--pine); }
   .cta .button:hover { background: #10203ed9; }
   .cta .button.solid:hover { background: #fff; color: var(--red); }
+  .print:hover { scale: 1.03; }
   .js .case:not([data-open]) .tab:hover { background: var(--fill); }
   .js .case:not([data-open]) .tab:hover .plus { background: var(--ink); color: var(--paper); }
 }
@@ -260,6 +272,8 @@ h1 span { display: block; }
   .group:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .group:last-child:nth-child(odd) ul { columns: 4; }
   .career { grid-template-columns: minmax(0, 1fr); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .deck { width: min(100%, 460px); margin-inline: auto; }
   .since { display: none; }
 }
 @media (max-width: 640px) {
@@ -292,6 +306,10 @@ h1 span { display: block; }
 .motion .facts > div:nth-child(4) { --i: 3; }
 .motion [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity 0.8s var(--ease), transform 0.9s var(--ease); }
 .motion [data-reveal].in { opacity: 1; transform: none; }
+/* The prints start as one pile and are dealt out when they come into view. */
+.motion .deck:not(.in) .print { rotate: 0deg; translate: calc(33% - var(--x) * 1.67) calc(16% - var(--y)); }
+.motion .print:nth-child(2) { transition-delay: 0.08s, 0.08s, 0s; }
+.motion .print:nth-child(3) { transition-delay: 0.16s, 0.16s, 0s; }
 .motion .fresh > .text > * { animation: rise 0.7s var(--ease) both; animation-delay: calc(0.18s + var(--k, 0) * 55ms); }
 .motion .fresh .device { animation: step 0.9s var(--ease) both 0.2s; }
 @supports (animation-timeline: view()) {

@@ -1,0 +1,26 @@
+---
+import { profile } from '../data/profile';
+import { asset } from '../lib/url';
+
+const prints = [
+  { file: 'beach', name: 'beach', alt: 'Shailendra on a beach, with longtail boats behind' },
+  { file: 'falls', name: 'waterfall', alt: 'Shailendra beside a small waterfall' },
+  { file: 'tea', name: 'tea garden', alt: 'Shailendra in a tea garden' },
+];
+---
+
+<section id="about" class="wrap about">
+  <div class="deck" data-reveal>
+    {
+      prints.map((p) => (
+        <button class="print" type="button" aria-label={`Bring the ${p.name} photo to the front`}>
+          <img src={asset(`photo/${p.file}.webp`)} alt={p.alt} width="720" height="900" loading="lazy" />
+        </button>
+      ))
+    }
+  </div>
+  <div class="me-text" data-reveal>
+    <h2>About me</h2>
+    <p>{profile.about}</p>
+  </div>
+</section>
