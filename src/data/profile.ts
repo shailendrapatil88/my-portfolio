@@ -17,8 +17,10 @@ export interface Project {
   /** One or two words for the switch in the opening, and the caption and sentence shown there. */
   short: string;
   brief: { caption: string; text: string };
-  /** Who it was for. */
+  /** Who it was for, my role there and when. */
   client: string;
+  role: string;
+  when: string;
   summary: string;
   /** The headline result: a short value and the words that complete it. */
   metric: { value: string; caption: string };
@@ -121,6 +123,8 @@ export const projects: Project[] = [
     short: 'Flutter',
     brief: { caption: 'less effort per feature', text: 'Six features built once and shipped inside the native Android and iOS apps.' },
     client: 'Network18, for Moneycontrol',
+    role: 'Technical Lead',
+    when: '2022 to present',
     summary: 'I drove the move to Flutter. Six features, from mutual funds to the homepage, were built once and shipped inside the native Android and iOS apps.',
     metric: { value: '~40%', caption: 'less effort per feature, and no critical defects after launch' },
     stack: ['Flutter', 'Platform Channels', 'Pigeon', 'Dynamic feature delivery'],
@@ -133,6 +137,8 @@ export const projects: Project[] = [
     short: 'Server UI',
     brief: { caption: 'faster home screen rendering', text: 'The layout comes from the server, so content teams change it without an app release.' },
     client: 'Network18, for Moneycontrol',
+    role: 'Technical Lead',
+    when: '2022 to present',
     summary: 'I built a Moneycontrol home screen whose layout comes from the server, so content teams can change it without an app release.',
     metric: { value: '70%+', caption: 'faster rendering of the home screen' },
     stack: ['Server-driven UI', 'Strapi CMS'],
@@ -144,6 +150,8 @@ export const projects: Project[] = [
     short: 'Banking',
     brief: { caption: 'downloads across three UK bank apps', text: 'Customers of HSBC UK, First Direct and M&S Bank approve and revoke account access here.' },
     client: 'Globant, for HSBC UK, First Direct and M&S Bank',
+    role: 'Senior Software Engineer',
+    when: '2019 to 2022',
     summary: 'I built the journey and dashboard where bank customers approve, view, renew and revoke access to their accounts. All four consent types are live.',
     metric: { value: '7M+', caption: 'downloads across the three UK bank apps it runs in' },
     stack: ['Android', 'Clean architecture', 'MVVM', 'WireMock'],
@@ -155,6 +163,8 @@ export const projects: Project[] = [
     short: 'Roche',
     brief: { caption: 'first, so stock counts never stop', text: 'Inventory for regulated diagnostic labs. It syncs when the network returns.' },
     client: 'Fujitsu, for Roche',
+    role: 'Application Developer',
+    when: '2016 to 2019',
     summary: 'I built an inventory app for regulated diagnostic labs. It keeps working without a connection, syncs when it returns, and locks the device to a single app.',
     metric: { value: 'Offline', caption: 'first, so stock counts never stop when the network does' },
     stack: ['Android', 'Lock Task mode'],

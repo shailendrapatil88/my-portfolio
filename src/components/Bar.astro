@@ -1,0 +1,16 @@
+---
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Back to the top">SP</a>
+  <nav class="links" aria-label="Main">
+    <span class="pill" aria-hidden="true"></span>
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+</header>

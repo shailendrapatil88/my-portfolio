@@ -2,17 +2,14 @@
 import '../styles/global.css';
 import { profile } from '../data/profile';
 import { asset } from '../lib/url';
-import font from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
-
-// The photo behind each glass section: a sharp copy, and a blurred one that the tiles show.
-const scene = (n: string) => `url(${asset(`scene/${n}.jpg`)})`;
-const scenes = `[data-stage=peak]{--img:${scene('peak')};--blur:${scene('peak-blur')}}@media(max-width:999px){[data-stage=peak]{--img:${scene('peak-tall')};--blur:${scene('peak-tall-blur')}}}[data-stage=ridge]{--img:${scene('ridge')};--blur:${scene('ridge-blur')}}[data-stage=snow]{--img:${scene('snow')};--blur:${scene('snow-blur')}}`;
+import display from '@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2?url';
+import text from '@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2?url';
 
 const title = `${profile.name}, ${profile.title.toLowerCase()}`;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
@@ -21,17 +18,16 @@ const title = `${profile.name}, ${profile.title.toLowerCase()}`;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={profile.intro} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0c1a34" />
+    <meta name="theme-color" content="#f1f4f3" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
-    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
-    <style is:inline set:html={scenes}></style>
+    <link rel="preload" as="font" type="font/woff2" href={display} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={text} crossorigin />
     <script is:inline>
       (function () {
         var root = document.documentElement;
-        try {
-          if (localStorage.getItem('theme') === 'light') root.dataset.theme = 'light';
-        } catch (e) {}
+        // The project switcher folds up only when a script is there to open it.
+        root.classList.add('js');
         // Entrances are hidden only when a script is there to show them again.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
       })();

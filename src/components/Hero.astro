@@ -1,84 +1,42 @@
 ---
-import { apps, jobs, profile, projects, skills } from '../data/profile';
+import { clients, profile } from '../data/profile';
 import { asset } from '../lib/url';
-import Device from './Device.astro';
 
-const career = [...jobs].reverse();
-const total = skills.reduce((n, s) => n + s.tools.length, 0);
+const [first, last] = profile.name.split(' ');
+const facts = [
+  { value: '10M+', label: 'App downloads', note: 'Moneycontrol. The UK bank apps add 7M+.' },
+  { value: '10', label: 'Engineers I lead', note: 'Across Android, iOS and Flutter.' },
+  { value: '30 min', label: 'Release cycle, under', note: 'Down from hours, on Flutter pipelines I built.' },
+  { value: '14 yrs', label: 'Experience, nearly', note: 'Fintech, banking, healthcare and enterprise.' },
+];
 ---
 
-<section class="hero stage" data-stage="peak">
-  <picture class="view">
-    <source media="(max-width: 999px)" srcset={asset('scene/peak-tall.jpg')} />
-    <img src={asset('scene/peak.jpg')} alt={`${profile.name}, smiling in sunglasses, with snow peaks behind`} fetchpriority="high" />
-  </picture>
-
-  <div class="wrap board">
-    <header class="who">
-      <h1>{profile.name}</h1>
-      <p class="lede">{profile.title} in Pune. Nearly 14 years of Android and Flutter across fintech, banking and healthcare.</p>
-      <p class="actions"><a class="button solid" href="#work">See my work</a><a class="button" href={profile.linkedin}>LinkedIn</a></p>
-    </header>
-
-    <div class="glass player" data-player>
-      <div class="show">
-        <div class="seg" role="group" aria-label="Choose a project">
-          {projects.map((p, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-film={p.film}>{p.short}</button>)}
-        </div>
-        {projects.map((p, i) => (
-          <div class="panel" hidden={i !== 0}>
-            <p class="result"><b>{p.metric.value}</b><span>{p.brief.caption}</span></p>
-            <h2>{p.name}</h2>
-            <p class="soft">{p.brief.text}</p>
-          </div>
-        ))}
-      </div>
-      <Device film={projects[0].film} label={projects[0].name} />
-    </div>
-
-    <div class="glass reach">
-      <h2>App downloads</h2>
-      <p class="figure">10M+</p>
-      <div class="bars soft">Moneycontrol<i style="--w:100%"></i>UK bank apps, 7M+<i style="--w:70%"></i></div>
-    </div>
-
-    <div class="glass team">
-      <h2>Engineers I lead</h2>
-      <p class="figure">10</p>
-      <div class="dots" aria-hidden="true">{Array.from({ length: 10 }, () => <i></i>)}</div>
-      <p class="soft">Android, iOS and Flutter</p>
-    </div>
-
-    <div class="glass release">
-      <div>
-        <h2>Release cycle<span class="wide">, under</span></h2>
-        <p class="figure"><span class="narrow">Under </span>30&nbsp;min</p>
-        <p class="soft">Down from hours, on Flutter pipelines I built</p>
-      </div>
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"></circle><path class="arc" pathLength="1" d="M50 10A40 40 0 0 1 50 90"></path><path class="hand" d="M50 50V22"></path></svg>
-    </div>
-
-    <div class="glass career" data-switch>
-      <h2>Career</h2>
-      <div class="strip" role="group" aria-label="Choose a company">
-        {career.map((j, i) => <button type="button" aria-pressed={i === career.length - 1 ? 'true' : 'false'}>{j.short}</button>)}
-      </div>
-      {career.map((j, i) => <p class="panel" hidden={i !== career.length - 1}><b>{j.role}, {j.period}.</b> {j.brief}</p>)}
-    </div>
-
-    <div class="glass tools" data-switch>
-      <div class="row"><h2>What I work with</h2><p class="soft">{total} skills in {skills.length} areas</p></div>
-      <div class="seg" role="group" aria-label="Choose a skill area">
-        {skills.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.short}</button>)}
-      </div>
-      {skills.map((s, i) => <ul class="chips panel" hidden={i !== 0}>{s.tools.map((t, k) => <li style={`--k:${k}`}>{t}</li>)}</ul>)}
-    </div>
-
-    <div class="glass own">
-      <h2>My own apps, in progress</h2>
-      {apps.map((a) => (
-        <a href="#apps"><img src={asset(`film/${a.film}.jpg`)} width="48" height="48" alt="" /><span><b>{a.name}</b><span class="soft">{a.brief}</span></span></a>
-      ))}
+<section class="wrap hero">
+  <div class="intro">
+    <p class="role">{profile.title}, {profile.location}</p>
+    <h1><span>{first}</span> <span>{last}</span></h1>
+    <p class="lede">I lead mobile teams and build Android and Flutter apps that millions of people use.</p>
+    <div class="actions">
+      <a class="button solid" href="#work">See my work</a>
+      <a class="button" href={profile.linkedin}>LinkedIn</a>
     </div>
   </div>
+  <figure class="window">
+    <div class="view"><img src={asset('photo/range.webp')} alt="" width="1300" height="1300" fetchpriority="high" /></div>
+    <picture class="me">
+      <source media="(max-width: 700px)" srcset={asset('photo/me-small.webp')} />
+      <img src={asset('photo/me.webp')} alt="Shailendra Patil smiling with arms crossed, in front of snow peaks" width="1100" height="1683" fetchpriority="high" />
+    </picture>
+  </figure>
+  <dl class="facts">
+    {
+      facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd><b>{f.value}</b>{f.note}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="clients"><span>Products and clients</span>{clients.map((c) => <b>{c}</b>)}</p>
 </section>

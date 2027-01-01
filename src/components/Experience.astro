@@ -1,33 +1,36 @@
 ---
-import { education, jobs } from '../data/profile';
+import { education, jobs, profile } from '../data/profile';
 ---
 
-<section id="experience" class="wrap experience">
-  <div class="head" data-reveal>
-    <h2>Nearly 14 years, four companies</h2>
-    <p>From enterprise Android apps in a team of three to leading the mobile engineers of a 10M+ download app.</p>
-  </div>
-  <ol class="roles">
-    {
-      jobs.map((j, i) => (
-        <li class="glass" data-reveal>
-          <details open={i === 0}>
-            <summary>
-              <span class="when">{j.period}</span>
-              <span class="firm"><b>{j.company}</b>{j.role}</span>
-              <span class="plus" aria-hidden="true"></span>
-            </summary>
-            <div class="what">
-              <p>{j.summary}</p>
-              <ul>{j.highlights.map((h) => <li>{h}</li>)}</ul>
-            </div>
-          </details>
+<section id="experience" class="experience">
+  <div class="wrap">
+    <p class="about" data-reveal>{profile.about}</p>
+    <div class="head" data-reveal>
+      <h2>Nearly 14 years, four companies</h2>
+      <p>From enterprise Android apps in a team of three to leading the mobile engineers of a 10M+ download app.</p>
+    </div>
+    <div class="career">
+      <div class="since" aria-hidden="true">
+        <p class="year"><span>{jobs[0].period.slice(0, 4)}</span></p>
+        <p class="place">{jobs[0].short}</p>
+      </div>
+      <ol class="line">
+        {
+          jobs.map((j) => (
+            <li class="stop" data-year={j.period.slice(0, 4)} data-place={j.short}>
+              <p class="when">{j.period}</p>
+              <h3>{j.company}</h3>
+              <p class="post">{j.role}</p>
+              <p class="summary">{j.summary}</p>
+              <ul class="did">{j.highlights.map((h) => <li>{h}</li>)}</ul>
+            </li>
+          ))
+        }
+        <li class="stop" data-year={education[0].year} data-place="Education">
+          <p class="when">Education</p>
+          <ul class="degrees">{education.map((e) => <li><b>{e.degree}</b>{e.school}, {e.year}</li>)}</ul>
         </li>
-      ))
-    }
-  </ol>
-  <div class="glass education" data-reveal>
-    <h3>Education</h3>
-    <ul>{education.map((e) => <li><b>{e.degree}</b>{e.school}, {e.year}</li>)}</ul>
+      </ol>
+    </div>
   </div>
 </section>

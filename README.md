@@ -14,13 +14,13 @@ npm run build    # type check, then build to dist/
 
 ## Change the content
 
-Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page. The photo behind the opening, and the mountains behind the later sections, are in `public/scene/`. Each has a sharp copy and a blurred one.
+Everything on the page comes from `src/data/profile.ts`. Contact links with an empty value are left off the page. The photos are in `public/photo/`: `me.webp` is the portrait cut out of its background, and `range.webp` and `sky.webp` are the mountains behind it and behind the contact section.
 
 ## Change the look
 
-Colours, type and spacing are the variables at the top of `src/styles/global.css`, once for the dark theme and once for the light one. Each part of the page is a component in `src/components/`.
+Colours, type and spacing are the variables at the top of `src/styles/global.css`. Each part of the page is a component in `src/components/`.
 
-The glass tiles don't blur anything live. `site.ts` lines up the blurred copy of the photo inside each tile, so scrolling stays smooth on phones. If you replace a photo, make its blurred copy too and update its shape in `ratio` in `site.ts`.
+This branch is a second design, kept apart from the Liquid Glass one on `portfolio-site`.
 
 ## Change the phone screens
 

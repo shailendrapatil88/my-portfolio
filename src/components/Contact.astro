@@ -1,21 +1,22 @@
 ---
 import { profile } from '../data/profile';
+import { asset } from '../lib/url';
 
 const links = [
-  profile.email && { label: profile.email, href: `mailto:${profile.email}` },
   { label: 'Message me on LinkedIn', href: profile.linkedin },
+  { label: 'Email me', href: profile.email && `mailto:${profile.email}` },
   { label: 'GitHub', href: profile.github },
-  profile.resumeUrl && { label: 'Download my resume', href: profile.resumeUrl },
-].filter((l) => !!l);
+  { label: 'Download my résumé', href: profile.resumeUrl },
+].filter((l) => l.href);
 ---
 
-<footer id="contact" class="contact stage" data-stage="snow">
-  <div class="view" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="glass cta" data-reveal>
-      <h2>Building a mobile app, or the team to ship it? Let’s talk.</h2>
-      <p class="actions">{links.map((l, i) => <a class:list={['button', i === 0 && 'solid']} href={l.href}>{l.label}</a>)}</p>
+<footer id="contact" class="wrap contact">
+  <div class="cta" data-reveal>
+    <img src={asset('photo/sky.webp')} alt="" width="2000" height="1223" loading="lazy" />
+    <h2>Building a mobile app, or the team to ship it? Let’s talk.</h2>
+    <div class="actions">
+      {links.map((l, i) => <a class:list={['button', i === 0 && 'solid']} href={l.href}>{l.label}</a>)}
     </div>
-    <p class="fine"><span>{profile.name}, {profile.location}</span><span>The phone screens on this page are illustrations, not the real apps.</span></p>
   </div>
+  <p class="fine"><span>{profile.name}, {profile.location}</span><span>The phone screens on this page are illustrations, not the real apps.</span></p>
 </footer>

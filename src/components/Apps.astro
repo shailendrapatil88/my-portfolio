@@ -11,15 +11,15 @@ import Device from './Device.astro';
         <p>Two Flutter apps I design, architect and build myself. Both are in progress.</p>
       </div>
       <ul class="pair">
-        {apps.map((a, i) => (
-          <li class={`glass app ${a.film}`} data-reveal style={`--i:${i}`}>
+        {apps.map((a) => (
+          <li class="app" data-reveal>
             <div class="text">
               <p class="status">{a.status}</p>
               <h3>{a.name}</h3>
-              <p>{a.summary}</p>
+              <p class="summary">{a.summary}</p>
               <ul class="chips">{a.stack.map((s) => <li>{s}</li>)}</ul>
             </div>
-            <Device film={a.film} label={a.name} />
+            <div class="media"><Device film={a.film} label={a.name} /></div>
           </li>
         ))}
       </ul>

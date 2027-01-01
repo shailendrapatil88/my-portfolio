@@ -3,31 +3,41 @@ import { projects } from '../data/profile';
 import Device from './Device.astro';
 ---
 
-<section id="work" class="work stage" data-stage="ridge">
-  <div class="view" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="head" data-reveal>
-      <h2>Selected work</h2>
-      <p>Four projects from fintech, banking and healthcare, each with the result it delivered.</p>
-    </div>
-    <div class="cases">
-      {
-        projects.map((p) => (
-          <article class="glass case" data-reveal style={`--tint:${p.tint}`}>
-            <div class="text">
-              <p class="soft">{p.client}</p>
-              <h3>{p.name}</h3>
-              <p class="result"><b>{p.metric.value}</b> <span>{p.metric.caption}</span></p>
-              <p class="summary">{p.summary}</p>
-              <ul class="chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
-              {p.link && <p class="more"><a href={p.link.href}>{p.link.label}</a></p>}
+<section id="work" class="wrap work">
+  <div class="head" data-reveal>
+    <h2>Selected work</h2>
+    <p>Four projects from fintech, banking and healthcare. Each one says what my part was and what it delivered.</p>
+  </div>
+  <div class="cases" style={`--n:${projects.length}`} data-reveal>
+    {
+      projects.map((p, i) => (
+        <article class="case" data-open={i === 0 ? '' : undefined} style={`--tint:${p.tint}`}>
+          <h3>
+            <button class="tab" type="button" id={`tab-${p.film}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`case-${p.film}`}>
+              <b>{p.metric.value}</b>
+              <span class="name">{p.name}</span>
+              <span class="plus" aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="panel" id={`case-${p.film}`} role="region" aria-labelledby={`tab-${p.film}`}>
+            <div class="inner">
+              <div class="text">
+                <p class="soft">{p.client}</p>
+                <p class="title">{p.name}</p>
+                <p class="summary">{p.summary}</p>
+                <dl class="meta">
+                  <div><dt>My role</dt><dd>{p.role}</dd></div>
+                  <div><dt>When</dt><dd>{p.when}</dd></div>
+                </dl>
+                <p class="result"><b>{p.metric.value}</b> <span>{p.metric.caption}</span></p>
+                <ul class="chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
+                {p.link && <p class="more"><a href={p.link.href}>{p.link.label}</a></p>}
+              </div>
+              <div class="media"><Device film={p.film} label={p.name} /></div>
             </div>
-            <div class="media">
-              <Device film={p.film} label={p.name} />
-            </div>
-          </article>
-        ))
-      }
-    </div>
+          </div>
+        </article>
+      ))
+    }
   </div>
 </section>

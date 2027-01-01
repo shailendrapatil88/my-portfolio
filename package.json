@@ -9,7 +9,8 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource-variable/funnel-display": "^6.0.1",
+    "@fontsource-variable/funnel-sans": "^6.0.1",
     "astro": "^7.5.5"
   },
   "devDependencies": {
